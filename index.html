@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1d4e89">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CFO T-VER">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<title>ระบบประเมิน CFO สำนักงาน & คาร์บอนเครดิต T-VER | แนว ISO 14064 / อบก.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<style>
+  :root {
+    --bg: #EEF0E6; --bg-panel: #F8F9F3; --bg-input: #FFFFFF;
+    --ink: #1C231D; --ink-soft: #57614F; --line: #CDD2C0;
+    --cfo: #1d4e89; --cfo-soft: #e3edf7; --accent: #9C7B1B;
+    --credit: #2E6B4C; --credit-soft: #e8f5ee;
+    --project: #7B3F9C; --project-soft: #f3e8f9;
+    --font-display: 'Chakra Petch', sans-serif;
+    --font-body: 'IBM Plex Sans Thai', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14180F; --bg-panel: #1C2116; --bg-input: #23291C;
+      --ink: #ECEFE3; --ink-soft: #A7B199; --line: #333B29;
+      --cfo: #76a8d8; --cfo-soft: #142436;
+      --credit: #6bc48a; --credit-soft: #1a2e22;
+      --project: #c084fc; --project-soft: #2a1a33;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.55; }
+  .page { max-width: 1040px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+  header.masthead { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+  header.masthead .title-block h1 { font-family: var(--font-display); font-weight: 700; font-size: 1.55rem; margin: 0 0 0.4rem; }
+  header.masthead p.subtitle { margin: 0; color: var(--ink-soft); font-size: 0.9rem; }
+
+  .hamburger {
+    width: 44px; height: 44px; border: 1.5px solid var(--line); background: var(--bg-panel);
+    border-radius: 12px; cursor: pointer; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 5px; flex-shrink: 0;
+    transition: 0.2s; box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  .hamburger:hover { background: var(--cfo-soft); border-color: var(--cfo); box-shadow: 0 3px 10px rgba(29,78,137,0.12); }
+  .hamburger:active { transform: scale(0.94); }
+  .hamburger span { display: block; width: 20px; height: 2.5px; background: var(--ink); border-radius: 2px; transition: 0.25s; }
+  .hamburger.active span:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
+  .hamburger.active span:nth-child(2) { opacity: 0; }
+  .hamburger.active span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
+
+  .nav-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 90;
+    opacity: 0; visibility: hidden; transition: 0.25s;
+  }
+  .nav-overlay.open { opacity: 1; visibility: visible; }
+  .nav-drawer {
+    position: fixed; top: 0; right: 0; width: 300px; max-width: 85vw; height: 100%;
+    background: var(--bg-panel); border-left: 1px solid var(--line); z-index: 100;
+    transform: translateX(100%); transition: transform 0.28s ease; padding: 1.5rem 1.2rem;
+    box-shadow: -4px 0 24px rgba(0,0,0,0.12);
+  }
+  .nav-drawer.open { transform: translateX(0); }
+  .nav-drawer h3 { font-family: var(--font-display); font-size: 1.1rem; margin: 0 0 1.2rem; color: var(--cfo); }
+  .nav-item {
+    display: block; width: 100%; text-align: left; padding: 0.85rem 1rem; margin-bottom: 0.4rem;
+    border: 1px solid transparent; border-radius: 8px; background: transparent;
+    font-family: var(--font-body); font-size: 0.98rem; font-weight: 500; color: var(--ink);
+    cursor: pointer; transition: 0.2s;
+  }
+  .nav-item:hover { background: var(--bg); border-color: var(--line); }
+  .nav-item.active { background: var(--cfo-soft); color: var(--cfo); border-color: var(--cfo); font-weight: 600; }
+  .nav-item.project-active { background: var(--project-soft); color: var(--project); border-color: var(--project); }
+  .nav-item.credit-active { background: var(--credit-soft); color: var(--credit); border-color: var(--credit); }
+  .nav-item .nav-icon { margin-right: 0.5rem; }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .hero-row { display: grid; grid-template-columns: 1fr; gap: 1.25rem; margin-top: 2rem; }
+  .hero-figure { background: var(--bg-panel); border: 1px solid var(--line); border-radius: 6px; padding: 1.5rem; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .hero-label { font-weight: 600; font-size: 1.1rem; }
+  .hero-number { font-family: var(--font-mono); font-weight: 700; font-size: 3rem; line-height: 1.2; }
+  .hero-unit { color: var(--ink-soft); font-size: 0.95rem; }
+  .hero-delta { display: inline-flex; margin-top: 0.75rem; padding: 0.35rem 0.8rem; border-radius: 4px; font-size: 0.88rem; font-weight: 500; }
+
+  .global-actions {
+    display: flex; gap: 0.65rem; flex-wrap: wrap;
+    justify-content: flex-end; align-items: center;
+    margin-top: 1.5rem; border-bottom: 2px solid var(--line);
+    padding-bottom: 1.1rem;
+  }
+  .global-actions .line-btn { min-height: 40px; }
+  
+  section { margin-top: 2rem; background: var(--bg-panel); border: 1px solid var(--line); border-radius: 6px; padding: 1.5rem; }
+  h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; margin: 0 0 1rem; display: flex; align-items: center; gap: 0.5rem; }
+  
+  table { width: 100%; border-collapse: collapse; min-width: 600px; }
+  .table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 4px; margin-bottom: 1rem; background: var(--bg-input); }
+  thead th { text-align: left; font-weight: 500; color: var(--ink-soft); font-size: 0.85rem; padding: 0.8rem; border-bottom: 1px solid var(--line); background: var(--bg-panel); }
+  thead th.num, td.num { text-align: right; }
+  tbody td { padding: 0.5rem 0.8rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  
+  input[type="text"], input[type="number"], select { 
+    width: 100%; font-family: var(--font-body); font-size: 0.95rem; 
+    background: var(--bg-input); border: 1px solid var(--line); 
+    border-radius: 4px; padding: 0.45rem; color: var(--ink); 
+  }
+  td input[type="number"] { font-family: var(--font-mono); text-align: right; }
+  td input[type="text"] { font-weight: 500; }
+  
+  .ef-note { font-size: 0.75rem; color: var(--ink-soft); display: block; margin-top: 0.2rem; }
+  
+  /* ===== ปุ่มใหม่ทั้งระบบ (Modern Button System) ===== */
+  button.line-btn,
+  button.primary,
+  button.project-btn,
+  button.credit-btn {
+    font-family: var(--font-body);
+    font-size: 0.92rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 10px;
+    padding: 0.6rem 1.15rem;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  button.line-btn:active,
+  button.primary:active,
+  button.project-btn:active,
+  button.credit-btn:active {
+    transform: scale(0.96);
+  }
+  button.line-btn:hover,
+  button.primary:hover,
+  button.project-btn:hover,
+  button.credit-btn:hover {
+    filter: brightness(1.07);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.14);
+  }
+
+  /* ปุ่ม outline (ค่าเริ่มต้น) */
+  button.line-btn {
+    background: var(--bg-panel);
+    color: var(--ink);
+    border: 1.5px solid var(--line);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  button.line-btn:hover {
+    background: var(--cfo-soft);
+    border-color: var(--cfo);
+    color: var(--cfo);
+  }
+
+  /* ปุ่มหลักสีน้ำเงิน (CFO) */
+  button.primary {
+    background: linear-gradient(135deg, #1d4e89 0%, #163a6b 100%);
+    color: #fff;
+    box-shadow: 0 3px 12px rgba(29, 78, 137, 0.28);
+  }
+  button.primary:hover {
+    box-shadow: 0 5px 18px rgba(29, 78, 137, 0.38);
+  }
+
+  /* ปุ่มม่วง (Project) */
+  button.project-btn {
+    background: linear-gradient(135deg, #7B3F9C 0%, #5a2d75 100%);
+    color: #fff;
+    box-shadow: 0 3px 12px rgba(123, 63, 156, 0.28);
+  }
+  button.project-btn:hover {
+    box-shadow: 0 5px 18px rgba(123, 63, 156, 0.38);
+  }
+
+  /* ปุ่มเขียว (Credit) */
+  button.credit-btn {
+    background: linear-gradient(135deg, #2E6B4C 0%, #1e4a35 100%);
+    color: #fff;
+    box-shadow: 0 3px 12px rgba(46, 107, 76, 0.28);
+  }
+  button.credit-btn:hover {
+    box-shadow: 0 5px 18px rgba(46, 107, 76, 0.38);
+  }
+
+  /* ปุ่มลบแถว */
+  .rm-btn {
+    background: transparent;
+    border: none;
+    color: var(--ink-soft);
+    font-size: 1.35rem;
+    cursor: pointer;
+    line-height: 1;
+    padding: 0.25rem 0.45rem;
+    border-radius: 6px;
+    transition: 0.15s;
+  }
+  .rm-btn:hover {
+    color: #fff;
+    background: #d9534f;
+  }
+
+  /* ปุ่มที่มีสี inline (Firebase ม่วง / Excel เขียว) */
+  button.line-btn[style*="a855f7"],
+  button.line-btn[style*="#a855f7"] {
+    background: linear-gradient(135deg, #a855f7 0%, #7c3aed 100%) !important;
+    color: #fff !important;
+    border: none !important;
+    box-shadow: 0 3px 12px rgba(168, 85, 247, 0.3) !important;
+  }
+  button.line-btn[style*="217346"],
+  button.line-btn[style*="#217346"] {
+    background: linear-gradient(135deg, #217346 0%, #185a36 100%) !important;
+    color: #fff !important;
+    border: none !important;
+    box-shadow: 0 3px 12px rgba(33, 115, 70, 0.28) !important;
+  }
+  button.line-btn[style*="1d4e89"],
+  button.line-btn[style*="#1d4e89"] {
+    background: linear-gradient(135deg, #1d4e89 0%, #163a6b 100%) !important;
+    color: #fff !important;
+    border: none !important;
+    box-shadow: 0 3px 12px rgba(29, 78, 137, 0.28) !important;
+  }
+  
+  .refrig-block { background: var(--bg); border: 1px dashed var(--line); padding: 1rem; border-radius: 4px; margin-top: 1rem; }
+  .chart-wrap { background: var(--bg-panel); border: 1px solid var(--line); border-radius: 4px; padding: 1.3rem; height: 350px; margin-top: 1.5rem; }
+  .chart-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; margin-top: 1.5rem; }
+  @media (min-width: 700px) {
+    .chart-grid { grid-template-columns: 1fr 1fr; }
+  }
+  .chart-card { background: var(--bg-panel); border: 1px solid var(--line); border-radius: 6px; padding: 1.2rem; }
+  .chart-card h3 { font-family: var(--font-display); font-size: 1rem; margin: 0 0 0.8rem; color: var(--ink-soft); }
+  .chart-card .chart-inner { height: 260px; position: relative; }
+
+  .credit-hero { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-top: 1.5rem; }
+  @media (min-width: 640px) {
+    .credit-hero { grid-template-columns: repeat(3, 1fr); }
+  }
+  .stat-card {
+    background: var(--bg-panel); border: 1px solid var(--line); border-radius: 8px;
+    padding: 1.2rem; text-align: center;
+  }
+  .stat-card .stat-label { font-size: 0.85rem; color: var(--ink-soft); margin-bottom: 0.3rem; }
+  .stat-card .stat-value { font-family: var(--font-mono); font-weight: 700; font-size: 1.7rem; }
+  .stat-card .stat-unit { font-size: 0.8rem; color: var(--ink-soft); }
+  .stat-card.highlight { background: var(--credit-soft); border-color: var(--credit); }
+  .stat-card.baseline-card .stat-value { color: var(--cfo); }
+  .stat-card.project-card .stat-value { color: var(--project); }
+  .stat-card.highlight .stat-value { color: var(--credit); }
+
+  .input-grid {
+    display: grid; grid-template-columns: 1fr; gap: 1rem; margin-top: 1rem;
+  }
+  @media (min-width: 600px) {
+    .input-grid { grid-template-columns: 1fr 1fr; }
+  }
+  .input-group label { display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 0.35rem; color: var(--ink-soft); }
+  .input-group input { font-family: var(--font-mono); }
+
+  .note-box {
+    background: var(--bg); border-left: 4px solid var(--accent); padding: 0.9rem 1rem;
+    margin-top: 1.2rem; border-radius: 0 6px 6px 0; font-size: 0.9rem; color: var(--ink-soft);
+  }
+
+  .info-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+  .info-table th, .info-table td { padding: 0.7rem 0.9rem; border-bottom: 1px solid var(--line); text-align: left; }
+  .info-table th { font-weight: 500; color: var(--ink-soft); font-size: 0.85rem; }
+  .info-table td.num { text-align: right; font-family: var(--font-mono); }
+
+  .case-badge {
+    display: inline-block; padding: 0.25rem 0.7rem; border-radius: 4px;
+    font-size: 0.8rem; font-weight: 600; margin-left: 0.5rem;
+  }
+  .badge-baseline { background: var(--cfo-soft); color: var(--cfo); }
+  .badge-project { background: var(--project-soft); color: var(--project); }
+  .rf-row { display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; }
+  .rf-row select, .rf-row input { padding:.4rem .5rem; border:1px solid var(--line); border-radius:4px; background:var(--bg-input); color:var(--ink); font-family:var(--font-body); }
+  .rf-row input { width:130px; }
+  .ef-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:.75rem; }
+  .ef-grid label { font-size:.82rem; color:var(--ink-soft); display:block; margin-bottom:.2rem; }
+  .ef-grid input { width:100%; padding:.45rem .5rem; border:1px solid var(--line); border-radius:4px; background:var(--bg-input); color:var(--ink); font-family:var(--font-mono); }
+  .ef-grid input.txt { font-family:var(--font-body); }
+  .note-sm { font-size:.8rem; color:var(--ink-soft); margin:.6rem 0 0; }
+  #toast { position:fixed; left:50%; bottom:1.5rem; transform:translateX(-50%); background:#b3261e; color:#fff; padding:.6rem 1rem; border-radius:6px; font-size:.9rem; z-index:200; display:none; }
+  #auditLog { font-family:var(--font-mono); font-size:.78rem; max-height:220px; overflow:auto; margin:.6rem 0 0; padding-left:1.1rem; }
+
+  /* ===== Custom App Modal ===== */
+  .app-modal {
+    position: fixed; inset: 0; z-index: 300;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; visibility: hidden; transition: opacity 0.22s ease, visibility 0.22s;
+  }
+  .app-modal.open {
+    opacity: 1; visibility: visible;
+  }
+  .app-modal-backdrop {
+    position: absolute; inset: 0;
+    background: rgba(28, 35, 29, 0.45);
+    backdrop-filter: blur(4px);
+  }
+  .app-modal-card {
+    position: relative;
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 1.75rem 1.5rem 1.4rem;
+    width: min(340px, 90vw);
+    text-align: center;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.18);
+    transform: translateY(12px) scale(0.97);
+    transition: transform 0.22s ease;
+  }
+  .app-modal.open .app-modal-card {
+    transform: translateY(0) scale(1);
+  }
+  .app-modal-icon {
+    width: 52px; height: 52px; margin: 0 auto 0.9rem;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; font-weight: 700;
+    background: var(--credit-soft); color: var(--credit);
+  }
+  .app-modal.error .app-modal-icon {
+    background: #fde8e8; color: #b3261e;
+  }
+  .app-modal.info .app-modal-icon {
+    background: var(--cfo-soft); color: var(--cfo);
+  }
+  .app-modal-card h3 {
+    font-family: var(--font-display);
+    font-size: 1.15rem; font-weight: 600;
+    margin: 0 0 0.45rem; color: var(--ink);
+  }
+  .app-modal-card p {
+    margin: 0 0 1.25rem;
+    font-size: 0.95rem; line-height: 1.5;
+    color: var(--ink-soft);
+    white-space: pre-line;
+  }
+  .app-modal-btn {
+    font-family: var(--font-body);
+    font-size: 0.95rem; font-weight: 600;
+    background: var(--cfo); color: #fff;
+    border: none; border-radius: 8px;
+    padding: 0.65rem 1.8rem;
+    cursor: pointer; transition: 0.2s;
+    min-width: 110px;
+  }
+  .app-modal-btn:hover { background: #143863; }
+  .app-modal.error .app-modal-btn { background: #b3261e; }
+  .app-modal.error .app-modal-btn:hover { background: #8f1e18; }
+  .app-modal.info .app-modal-btn { background: var(--cfo); }
+
+
+  /* ===== Bottom Action Buttons (สวย + มีลูกเล่น) ===== */
+  .action-bar {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .action-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    width: 100%;
+    padding: 0.95rem 1.25rem;
+    border: none;
+    border-radius: 12px;
+    font-family: var(--font-body);
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: #fff;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+  }
+  .action-btn:active {
+    transform: scale(0.97);
+  }
+  .action-btn:hover {
+    filter: brightness(1.08);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.18);
+  }
+  .action-btn .action-icon {
+    font-size: 1.25rem;
+    line-height: 1;
+  }
+  .action-btn .action-text {
+    letter-spacing: 0.01em;
+  }
+  /* เอฟเฟกต์ ripple เบา ๆ */
+  .action-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(255,255,255,0.25) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .action-btn:active::after {
+    opacity: 1;
+  }
+
+  .action-print {
+    background: linear-gradient(135deg, #2E6B4C 0%, #1e4a35 100%);
+  }
+  .action-excel {
+    background: linear-gradient(135deg, #217346 0%, #185a36 100%);
+  }
+  .action-firebase {
+    background: linear-gradient(135deg, #a855f7 0%, #7c3aed 100%);
+  }
+
+  @media (min-width: 640px) {
+    .action-bar {
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .action-btn {
+      width: auto;
+      min-width: 220px;
+      flex: 1 1 auto;
+    }
+  }
+
+</style>
+</head>
+<body>
+<div id="toast" role="alert"></div>
+
+<div id="appModal" class="app-modal" aria-hidden="true">
+  <div class="app-modal-backdrop"></div>
+  <div class="app-modal-card" role="dialog" aria-labelledby="appModalTitle">
+    <div class="app-modal-icon" id="appModalIcon">✓</div>
+    <h3 id="appModalTitle">สำเร็จ</h3>
+    <p id="appModalMsg"></p>
+    <button type="button" class="app-modal-btn" id="appModalOk">ตกลง</button>
+  </div>
+</div>
+
+<div class="page">
+  <header class="masthead">
+    <div class="title-block">
+      <h1 id="pageTitle">กรณีฐาน / คาร์บอนฟุตพริ้นท์ (CFO)</h1>
+      <p class="subtitle" id="pageSubtitle">บันทึกข้อมูลการใช้พลังงาน (กรณีฐาน หรือ CFO) ตามแนว ISO 14064-1 / อบก.</p>
+    </div>
+    <button class="hamburger" id="hamburgerBtn" type="button" aria-label="เมนู">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+  <div class="nav-overlay" id="navOverlay"></div>
+  <nav class="nav-drawer" id="navDrawer">
+    <h3>เลือกหน้า</h3>
+    <button class="nav-item active" data-view="baseline" type="button"><span class="nav-icon">📊</span> กรณีฐาน / CFO</button>
+    <button class="nav-item" data-view="project" type="button"><span class="nav-icon">🏢</span> กรณีโครงการ (Project)</button>
+    <button class="nav-item" data-view="credit" type="button"><span class="nav-icon">🌿</span> คาร์บอนเครดิต (T-VER)</button>
+  </nav>
+
+  <!-- ========== VIEW 1: BASELINE ========== -->
+  <div id="view-baseline" class="view active">
+    <div class="hero-row">
+      <div class="hero-figure">
+        <span class="hero-label" style="color: var(--cfo);">คาร์บอนฟุตพริ้นท์ / กรณีฐาน (CFO)</span>
+        <span class="hero-number" id="blTotal" style="color: var(--cfo);">0</span>
+        <span class="hero-unit">kgCO₂e / ยอดรวมทุกเดือน</span>
+        <span class="hero-delta" id="blBreakdown" style="background: var(--cfo-soft); color: var(--cfo);">Scope 1: 0 | Scope 2: 0 | Scope 3: 0</span>
+      </div>
+    </div>
+
+    <section style="border-left: 4px solid var(--cfo);">
+      <h2 style="color: var(--cfo);">ปีที่กรอกข้อมูล (คาร์บอนฟุตพริ้นท์)</h2>
+      <div class="input-grid">
+        <div class="input-group"><label for="cfoYear">ปีที่ต้องการคำนวณ / กรอกข้อมูล</label><input type="number" id="cfoYear" value="2026" min="2015" max="2035"></div>
+        <div class="input-group"><label for="orgName">ชื่ออ้างอิง (ไม่บังคับ)</label><input type="text" id="orgName" placeholder="เช่น สำนักงาน / แผนก (เว้นว่างได้)"></div>
+      </div>
+      <input type="hidden" id="baseYear" value="2025"><input type="hidden" id="reportingYear" value="2026"><input type="hidden" id="boundaryType" value="operational">
+    </section>
+
+    <section style="border-left: 4px solid var(--accent);">
+      <h2 style="color: var(--accent);">ค่าสัมประสิทธิ์การปล่อย (EF) และแหล่งที่มา</h2>
+      <div class="ef-grid" style="margin-bottom:.75rem;">
+        <div style="grid-column: 1 / -1;"><label for="efPreset">ชุดค่า EF</label>
+          <select id="efPreset" style="width:100%;padding:.5rem;border:1px solid var(--line);border-radius:4px;background:var(--bg-input);color:var(--ink);font-family:var(--font-body);">
+            <option value="auto">เลือกอัตโนมัติตามปีที่กรอก</option>
+            <option value="tgo2569">อบก. มีผล 1 ม.ค. 2569 (ปี 2026 เป็นต้นไป)</option>
+            <option value="tgo2565">อบก. ฉบับอัปเดต เม.ย. 2565</option>
+            <option value="file">ค่าเดิมในไฟล์</option>
+            <option value="custom">กำหนดเอง</option>
+          </select>
+          <p class="note-sm" id="efStatus"></p>
+        </div>
+      </div>
+      <div class="ef-grid">
+        <div><label for="efIn_diesel">ดีเซล (kgCO₂e/ลิตร)</label><input type="number" step="any" min="0" id="efIn_diesel"></div>
+        <div><label for="efIn_gasoline">เบนซิน (kgCO₂e/ลิตร)</label><input type="number" step="any" min="0" id="efIn_gasoline"></div>
+        <div><label for="efIn_elec">ไฟฟ้า (kgCO₂e/kWh)</label><input type="number" step="any" min="0" id="efIn_elec"></div>
+        <div><label for="efIn_water">ประปา (kgCO₂e/m³)</label><input type="number" step="any" min="0" id="efIn_water"></div>
+        <div><label for="efIn_waste_lf">ขยะฝังกลบ (kgCO₂e/กก.)</label><input type="number" step="any" min="0" id="efIn_waste_lf"></div>
+        <div><label for="efYear">ปีของค่า EF</label><input type="text" class="txt" id="efYear" placeholder="เช่น 2025"></div>
+        <div style="grid-column: 1 / -1;"><label for="efSrc">แหล่งอ้างอิง (จำเป็นสำหรับ verifier)</label><input type="text" class="txt" id="efSrc" placeholder="เช่น อบก. ค่า EF ฉบับ ... / ชื่อเอกสาร + เลขที่"></div>
+      </div>
+      <p class="note-sm">ค่าเริ่มต้นคือค่าเดิมในไฟล์ ยังไม่ได้ยืนยันกับฉบับล่าสุดของ อบก. กรุณาตรวจและกรอกแหล่งที่มาก่อนใช้ยื่นจริง ทุกการแก้ไขถูกบันทึกในประวัติท้ายหน้าคาร์บอนเครดิต</p>
+    </section>
+
+    <div class="global-actions">
+      <button class="line-btn" id="sampleBlBtn" type="button">ใส่ตัวอย่างข้อมูล (CFO)</button>
+      <button class="line-btn primary" id="addMonthBlBtn" type="button">✦ เพิ่มเดือนใหม่</button>
+      <label class="line-btn" style="cursor:pointer;">📂 นำเข้า Excel<input type="file" id="importBlExcel" accept=".xlsx,.xls,.csv" style="display:none;"></label>
+      <button class="line-btn" id="exportCfoOnlyBtn" type="button" style="background:#1d4e89;color:#fff;border-color:#1d4e89;">📥 ส่งออก Excel CFO (+กราฟ)</button>
+      <button class="line-btn" id="exportExcelBtn" type="button" style="background:#217346;color:#fff;border-color:#217346;">📥 ส่งออก Excel ทั้งหมด</button>
+    </div>
+
+    <section>
+      <h2 style="color: var(--cfo);">ข้อมูลการใช้พลังงานและทรัพยากร (Scope 1-3) <span class="case-badge badge-baseline">กรณีฐาน</span></h2>
+      <div class="table-scroll">
+        <table style="min-width: 1000px;">
+          <thead>
+            <tr>
+              <th style="min-width: 130px;">เดือน / รอบบิล</th>
+              <th class="num">ดีเซล/เชื้อเพลิง<br><span class="ef-note">EF = <b data-ef="diesel">2.7446</b></span></th>
+              <th class="num">เบนซิน (ลิตร)<br><span class="ef-note">EF = <b data-ef="gasoline">2.2318</b></span></th>
+              <th class="num">ไฟฟ้า (kWh)<br><span class="ef-note">EF = <b data-ef="elec">0.4750</b></span></th>
+              <th class="num">ประปา (m³)<br><span class="ef-note">EF = <b data-ef="water">0.314</b></span></th>
+              <th class="num">ขยะทั่วไป (กก.)<br><span class="ef-note">EF = <b data-ef="waste_lf">0.512</b></span></th>
+              <th style="width: 50px;"></th>
+            </tr>
+          </thead>
+          <tbody id="bodyBlCombined"></tbody>
+        </table>
+      </div>
+      <div class="refrig-block">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem;">
+          <span style="font-weight: 600;">บันทึกการเติมสารทำความเย็น (รายครั้ง) - Scope 1</span>
+          <button type="button" id="addRefrigBlBtn" class="line-btn" style="padding: 0.2rem 0.8rem; font-size: 0.85rem;">+ เพิ่มรายการ</button>
+        </div>
+        <div id="refrigBlList" style="display: flex; flex-direction: column; gap: 0.6rem;"></div>
+      </div>
+    </section>
+    <div class="chart-wrap"><canvas id="blChart"></canvas></div>
+  </div>
+
+  <!-- ========== VIEW 2: PROJECT ========== -->
+  <div id="view-project" class="view">
+    <div class="hero-row">
+      <div class="hero-figure">
+        <span class="hero-label" style="color: var(--project);">คาร์บอนฟุตพริ้นท์ กรณีโครงการ (Project)</span>
+        <span class="hero-number" id="pjTotal" style="color: var(--project);">0</span>
+        <span class="hero-unit">kgCO₂e / ยอดรวมทุกเดือน</span>
+        <span class="hero-delta" id="pjBreakdown" style="background: var(--project-soft); color: var(--project);">Scope 1: 0 | Scope 2: 0 | Scope 3: 0</span>
+      </div>
+    </div>
+
+    <section style="border-left: 4px solid var(--project);">
+      <h2 style="color: var(--project);">ปีที่กรอกข้อมูล (กรณีโครงการ)</h2>
+      <div class="input-grid">
+        <div class="input-group"><label for="pjYear">ปีที่ต้องการกรอกข้อมูลหลังทำโครงการ</label><input type="number" id="pjYear" value="2026" min="2015" max="2035"></div>
+      </div>
+    </section>
+
+    <div class="global-actions">
+      <button class="line-btn" id="samplePjBtn" type="button">ใส่ตัวอย่างข้อมูลกรณีโครงการ</button>
+      <button class="line-btn project-btn" id="addMonthPjBtn" type="button">✦ เพิ่มเดือนใหม่</button>
+      <label class="line-btn" style="cursor:pointer;">📂 นำเข้า Excel<input type="file" id="importPjExcel" accept=".xlsx,.xls,.csv" style="display:none;"></label>
+    </div>
+
+    <section>
+      <h2 style="color: var(--project);">ข้อมูลการใช้พลังงานและทรัพยากร (Scope 1-3) <span class="case-badge badge-project">กรณีโครงการ</span></h2>
+      <div class="table-scroll">
+        <table style="min-width: 1000px;">
+          <thead>
+            <tr>
+              <th style="min-width: 130px;">เดือน / รอบบิล</th>
+              <th class="num">ดีเซล/เชื้อเพลิง<br><span class="ef-note">EF = <b data-ef="diesel">2.7446</b></span></th>
+              <th class="num">เบนซิน (ลิตร)<br><span class="ef-note">EF = <b data-ef="gasoline">2.2318</b></span></th>
+              <th class="num">ไฟฟ้า (kWh)<br><span class="ef-note">EF = <b data-ef="elec">0.4750</b></span></th>
+              <th class="num">ประปา (m³)<br><span class="ef-note">EF = <b data-ef="water">0.314</b></span></th>
+              <th class="num">ขยะทั่วไป (กก.)<br><span class="ef-note">EF = <b data-ef="waste_lf">0.512</b></span></th>
+              <th style="width: 50px;"></th>
+            </tr>
+          </thead>
+          <tbody id="bodyPjCombined"></tbody>
+        </table>
+      </div>
+      <div class="refrig-block">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem;">
+          <span style="font-weight: 600;">บันทึกการเติมสารทำความเย็น (รายครั้ง) - Scope 1</span>
+          <button type="button" id="addRefrigPjBtn" class="line-btn" style="padding: 0.2rem 0.8rem; font-size: 0.85rem;">+ เพิ่มรายการ</button>
+        </div>
+        <div id="refrigPjList" style="display: flex; flex-direction: column; gap: 0.6rem;"></div>
+      </div>
+    </section>
+    <div class="chart-wrap"><canvas id="pjChart"></canvas></div>
+  </div>
+
+  <!-- ========== VIEW 3: CARBON CREDIT ========== -->
+  <div id="view-credit" class="view">
+    <div class="credit-hero">
+      <div class="stat-card baseline-card">
+        <div class="stat-label">กรณีฐาน (Baseline)</div>
+        <div class="stat-value" id="creditBlTon">0</div>
+        <div class="stat-unit">tCO₂e</div>
+      </div>
+      <div class="stat-card project-card">
+        <div class="stat-label">กรณีโครงการ (Project)</div>
+        <div class="stat-value" id="creditPjTon">0</div>
+        <div class="stat-unit">tCO₂e</div>
+      </div>
+      <div class="stat-card highlight">
+        <div class="stat-label">เครดิตที่อาจได้ (ประมาณ)</div>
+        <div class="stat-value" id="creditPotential">0</div>
+        <div class="stat-unit">tCO₂e / เครดิต</div>
+      </div>
+    </div>
+
+    <section style="border-left: 4px solid var(--accent);">
+      <h2 style="color: var(--accent);">ตัวปรับลดเครดิต (ตามเอกสารโครงการ T-VER)</h2>
+      <div class="ef-grid">
+        <div><label for="cpLeak">Leakage (%)</label><input type="number" min="0" max="100" step="any" id="cpLeak" value="0"></div>
+        <div><label for="cpUnc">Uncertainty discount (%)</label><input type="number" min="0" max="100" step="any" id="cpUnc" value="0"></div>
+        <div><label for="cpBuf">Buffer / ส่วนหักสำรอง (%)</label><input type="number" min="0" max="100" step="any" id="cpBuf" value="0"></div>
+      </div>
+      <p class="note-sm">ค่าเริ่มต้น 0% เพราะแต่ละโครงการ/methodology กำหนดต่างกัน กรอกตามเอกสารโครงการที่ใช้ยื่น</p>
+    </section>
+
+    <section>
+      <h2 style="color: var(--credit);">สรุปการลดก๊าซเรือนกระจก / เครดิตโดยประมาณ</h2>
+      <table class="info-table">
+        <tr><th>รายการ</th><th class="num">ค่า</th></tr>
+        <tr><td>กรณีฐาน (Baseline) รวม</td><td class="num" id="sumBlKg">0 kgCO₂e</td></tr>
+        <tr><td>กรณีโครงการ (Project) รวม</td><td class="num" id="sumPjKg">0 kgCO₂e</td></tr>
+        <tr><td>การลดการปล่อย (Baseline − Project)</td><td class="num" id="reduceKg">0 kgCO₂e</td></tr>
+        <tr><td>หักตัวปรับลด (Leakage / Uncertainty / Buffer)</td><td class="num" id="deductKg">0 kgCO₂e</td></tr>
+        <tr><td><strong>คาร์บอนเครดิตโดยประมาณ (สุทธิ)</strong></td><td class="num" id="creditTons"><strong>0 tCO₂e</strong></td></tr>
+      </table>
+    </section>
+
+    <div class="chart-grid">
+      <div class="chart-card"><h3>เปรียบเทียบ Baseline vs Project</h3><div class="chart-inner"><canvas id="compareChart"></canvas></div></div>
+      <div class="chart-card"><h3>สัดส่วน Scope กรณีฐาน</h3><div class="chart-inner"><canvas id="scopePieBl"></canvas></div></div>
+      <div class="chart-card"><h3>สัดส่วน Scope กรณีโครงการ</h3><div class="chart-inner"><canvas id="scopePiePj"></canvas></div></div>
+      <div class="chart-card"><h3>แนวโน้มเครดิตสะสม (Line)</h3><div class="chart-inner"><canvas id="creditLineChart"></canvas></div></div>
+    </div>
+
+    <section>
+      <h2 style="color: var(--ink-soft);">ประวัติการเปลี่ยนค่า (Audit log)</h2>
+      <ol id="auditLog"></ol>
+      <button class="line-btn" id="dlAuditBtn" type="button" style="margin-top:.6rem;">ดาวน์โหลดประวัติ (JSON)</button>
+    </section>
+
+    <div class="action-bar">
+      <button class="action-btn action-print" id="printCreditBtn" type="button">
+        <span class="action-icon">🖨️</span>
+        <span class="action-text">พิมพ์รายงานคาร์บอนเครดิต</span>
+      </button>
+      <button class="action-btn action-excel" id="exportExcelBtn2" type="button">
+        <span class="action-icon">📥</span>
+        <span class="action-text">ส่งออก Excel ทั้งหมด</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  // ==========================================
+  // ORIGINAL APPLICATION LOGIC
+  // ==========================================
+  var EFS = { diesel: 2.7446, gasoline: 2.2318, elec: 0.4750, water: 0.314, waste_lf: 0.512 };
+  window.blRecords = [ { id: 'bl1', name: 'มกราคม', diesel: 0, gas: 0, elec: 0, water: 0, wasteLF: 0 } ];
+  window.pjRecords = [ { id: 'pj1', name: 'มกราคม', diesel: 0, gas: 0, elec: 0, water: 0, wasteLF: 0 } ];
+  var blRefrig = []; var pjRefrig = [];
+  window.blTotals = { s1: 0, s2: 0, s3: 0, total: 0 };
+  window.pjTotals = { s1: 0, s2: 0, s3: 0, total: 0 };
+  var blChart = null, pjChart = null, compareChart = null, scopePieBl = null, scopePiePj = null, creditLineChart = null;
+
+  function fmt(n) { return n.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
+
+  var hamburger = document.getElementById('hamburgerBtn');
+  var drawer = document.getElementById('navDrawer');
+  var overlay = document.getElementById('navOverlay');
+  function closeNav() { hamburger.classList.remove('active'); drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  hamburger.addEventListener('click', function () { hamburger.classList.toggle('active'); drawer.classList.toggle('open'); overlay.classList.toggle('open'); });
+  overlay.addEventListener('click', closeNav);
+
+  document.querySelectorAll('.nav-item').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var view = btn.getAttribute('data-view');
+      switchView(view);
+      document.querySelectorAll('.nav-item').forEach(function (b) { b.classList.remove('active', 'project-active', 'credit-active'); });
+      if (view === 'project') btn.classList.add('project-active');
+      else if (view === 'credit') btn.classList.add('credit-active');
+      else btn.classList.add('active');
+      closeNav();
+    });
+  });
+
+  function switchView(view) {
+    document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+    document.getElementById('view-' + view).classList.add('active');
+    if (view === 'credit') updateCreditPage();
+  }
+
+  function calcTotals(records, refrig) {
+    var s1 = 0, s2 = 0, s3 = 0;
+    records.forEach(function(r) {
+      s1 += (r.diesel * EFS.diesel) + (r.gas * EFS.gasoline);
+      s2 += (r.elec * EFS.elec);
+      s3 += (r.water * EFS.water) + ((r.wasteLF || 0) * EFS.waste_lf);
+    });
+    refrig.forEach(function(ref) { s1 += (ref.gwp * ref.amount); });
+    return { s1: s1, s2: s2, s3: s3, total: s1 + s2 + s3 };
+  }
+
+  window.renderBlCombined = function() {
+    var tbody = document.getElementById('bodyBlCombined'); tbody.innerHTML = '';
+    window.blRecords.forEach(function (rec, idx) {
+      var tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><input type="text" value="${rec.name}" oninput="updateBlName(${idx}, this.value)"></td>
+        <td class="num"><input type="number" value="${rec.diesel}" oninput="updateBlVal(${idx}, 'diesel', this.value)"></td>
+        <td class="num"><input type="number" value="${rec.gas}" oninput="updateBlVal(${idx}, 'gas', this.value)"></td>
+        <td class="num"><input type="number" value="${rec.elec}" oninput="updateBlVal(${idx}, 'elec', this.value)"></td>
+        <td class="num"><input type="number" value="${rec.water}" oninput="updateBlVal(${idx}, 'water', this.value)"></td>
+        <td class="num"><input type="number" value="${rec.wasteLF}" oninput="updateBlVal(${idx}, 'wasteLF', this.value)"></td>
+        <td><button class="rm-btn" onclick="removeBlMonth(${idx})">×</button></td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  window.updateBlName = function(idx, val) { window.blRecords[idx].name = val; window.renderBlCombined(); updateBlChart(); };
+  window.updateBlVal = function(idx, key, val) { window.blRecords[idx][key] = window.safeNum(val); window.recalcBl(); };
+  window.removeBlMonth = function(idx) { window.blRecords.splice(idx, 1); window.renderBlAll(); window.recalcBl(); };
+  window.renderBlAll = function() { window.renderBlCombined(); }
+
+  window.recalcBl = function() {
+    window.blTotals = calcTotals(window.blRecords, blRefrig);
+    document.getElementById('blTotal').textContent = fmt(window.blTotals.total);
+    document.getElementById('blBreakdown').textContent = 'Scope 1: ' + fmt(window.blTotals.s1) + ' | Scope 2: ' + fmt(window.blTotals.s2) + ' | Scope 3: ' + fmt(window.blTotals.s3);
+    updateBlChart();
+    if (document.getElementById('view-credit').classList.contains('active')) updateCreditPage();
+  }
+
+  function updateBlChart() {
+    if (!blChart) return;
+    blChart.data.labels = window.blRecords.map(r => r.name);
+    blChart.data.datasets[0].data = window.blRecords.map(r => (r.diesel * EFS.diesel) + (r.gas * EFS.gasoline));
+    blChart.data.datasets[1].data = window.blRecords.map(r => r.elec * EFS.elec);
+    blChart.data.datasets[2].data = window.blRecords.map(r => (r.water * EFS.water) + ((r.wasteLF || 0) * EFS.waste_lf));
+    blChart.update();
+  }
+
+  window.renderPjCombined = function() {
+    var tbody = document.getElementById('bodyPjCombined'); tbody.innerHTML = '';
+    window.pjRecords.forEach(function (rec, idx) {
+      var tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><input type="text" value="${rec.name}" oninput="updatePjName(${idx}, this.value)"></td>
+        <td class="num"><input type="number" value="${rec.diesel}" oninput="updatePjVal(${idx}, 'diesel', this.value)"></td>
+        <td class="num"><input type="number" value="${rec.gas}" oninput="updatePjVal(${idx}, 'gas', this.value)"></td>
+        <td class="num"><input type="number" value="${rec.elec}" oninput="updatePjVal(${idx}, 'elec', this.value)"></td>
+        <td class="num"><input type="number" value="${rec.water}" oninput="updatePjVal(${idx}, 'water', this.value)"></td>
+        <td class="num"><input type="number" value="${rec.wasteLF}" oninput="updatePjVal(${idx}, 'wasteLF', this.value)"></td>
+        <td><button class="rm-btn" onclick="removePjMonth(${idx})">×</button></td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  window.updatePjName = function(idx, val) { window.pjRecords[idx].name = val; window.renderPjCombined(); updatePjChart(); };
+  window.updatePjVal = function(idx, key, val) { window.pjRecords[idx][key] = window.safeNum(val); window.recalcPj(); };
+  window.removePjMonth = function(idx) { window.pjRecords.splice(idx, 1); window.renderPjAll(); window.recalcPj(); };
+  window.renderPjAll = function() { window.renderPjCombined(); }
+
+  window.recalcPj = function() {
+    window.pjTotals = calcTotals(window.pjRecords, pjRefrig);
+    document.getElementById('pjTotal').textContent = fmt(window.pjTotals.total);
+    document.getElementById('pjBreakdown').textContent = 'Scope 1: ' + fmt(window.pjTotals.s1) + ' | Scope 2: ' + fmt(window.pjTotals.s2) + ' | Scope 3: ' + fmt(window.pjTotals.s3);
+    updatePjChart();
+    if (document.getElementById('view-credit').classList.contains('active')) updateCreditPage();
+  }
+
+  function updatePjChart() {
+    if (!pjChart) return;
+    pjChart.data.labels = window.pjRecords.map(r => r.name);
+    pjChart.data.datasets[0].data = window.pjRecords.map(r => (r.diesel * EFS.diesel) + (r.gas * EFS.gasoline));
+    pjChart.data.datasets[1].data = window.pjRecords.map(r => r.elec * EFS.elec);
+    pjChart.data.datasets[2].data = window.pjRecords.map(r => (r.water * EFS.water) + ((r.wasteLF || 0) * EFS.waste_lf));
+    pjChart.update();
+  }
+
+  document.getElementById('addMonthBlBtn').onclick = function() {
+    var monthNames = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+    var nextName = (window.blRecords.length < 12) ? monthNames[window.blRecords.length] : 'เดือนที่ ' + (window.blRecords.length + 1);
+    window.blRecords.push({ id: 'bl'+Date.now(), name: nextName, diesel: 0, gas: 0, elec: 0, water: 0, wasteLF: 0 });
+    window.renderBlAll(); window.recalcBl();
+  };
+  document.getElementById('addMonthPjBtn').onclick = function() {
+    var monthNames = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+    var nextName = (window.pjRecords.length < 12) ? monthNames[window.pjRecords.length] : 'เดือนที่ ' + (window.pjRecords.length + 1);
+    window.pjRecords.push({ id: 'pj'+Date.now(), name: nextName, diesel: 0, gas: 0, elec: 0, water: 0, wasteLF: 0 });
+    window.renderPjAll(); window.recalcPj();
+  };
+
+  document.getElementById('sampleBlBtn').onclick = function() {
+    window.blRecords = [
+      { id: 'bl1', name: 'มกราคม', diesel: 120, gas: 80, elec: 18500, water: 95, wasteLF: 180 },
+      { id: 'bl2', name: 'กุมภาพันธ์', diesel: 110, gas: 70, elec: 17200, water: 88, wasteLF: 165 }
+    ];
+    window.renderBlAll(); window.recalcBl();
+  };
+
+  document.getElementById('samplePjBtn').onclick = function() {
+    window.pjRecords = [
+      { id: 'pj1', name: 'มกราคม', diesel: 100, gas: 65, elec: 15200, water: 90, wasteLF: 150 },
+      { id: 'pj2', name: 'กุมภาพันธ์', diesel: 95, gas: 55, elec: 14100, water: 82, wasteLF: 140 }
+    ];
+    window.renderPjAll(); window.recalcPj();
+  };
+
+  function netCreditKg(kg) {
+    var cp = window.getCreditParams();
+    return kg * (1 - cp.leak / 100) * (1 - cp.unc / 100) * (1 - cp.buf / 100);
+  }
+
+  function updateCreditPage() {
+    var blTon = window.blTotals.total / 1000;
+    var pjTon = window.pjTotals.total / 1000;
+    var years = 7; 
+    var reduceKg = window.pjTotals.total > 0 ? Math.max(0, window.blTotals.total - window.pjTotals.total) : 0;
+    var cp = window.getCreditParams();
+    var netKg = netCreditKg(reduceKg);
+    var creditTons = netKg / 1000;
+    document.getElementById('deductKg').textContent = fmt(reduceKg - netKg) + ' kgCO₂e';
+
+    document.getElementById('creditBlTon').textContent = fmt(blTon);
+    document.getElementById('creditPjTon').textContent = fmt(pjTon);
+    document.getElementById('creditPotential').textContent = fmt(creditTons);
+    document.getElementById('sumBlKg').textContent = fmt(window.blTotals.total) + ' kgCO₂e';
+    document.getElementById('sumPjKg').textContent = fmt(window.pjTotals.total) + ' kgCO₂e';
+    document.getElementById('reduceKg').textContent = fmt(reduceKg) + ' kgCO₂e';
+    document.getElementById('creditTons').innerHTML = '<strong>' + fmt(creditTons) + ' tCO₂e</strong>';
+
+    updateCreditCharts(creditTons, years);
+  }
+
+  function updateCreditCharts(annualCredit, years) {
+    if (compareChart) compareChart.destroy();
+    compareChart = new Chart(document.getElementById('compareChart').getContext('2d'), {
+      type: 'bar', data: { labels: ['กรณีฐาน', 'กรณีโครงการ'], datasets: [{ label: 'kgCO₂e', data: [window.blTotals.total, window.pjTotals.total], backgroundColor: ['#1d4e89', '#7B3F9C'] }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+
+    if (scopePieBl) scopePieBl.destroy();
+    scopePieBl = new Chart(document.getElementById('scopePieBl').getContext('2d'), {
+      type: 'doughnut', data: { labels: ['Scope 1', 'Scope 2', 'Scope 3'], datasets: [{ data: [window.blTotals.s1, window.blTotals.s2, window.blTotals.s3], backgroundColor: ['#B5591F', '#1d4e89', '#2E6B4C'], borderWidth: 0 }] },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+
+    if (scopePiePj) scopePiePj.destroy();
+    scopePiePj = new Chart(document.getElementById('scopePiePj').getContext('2d'), {
+      type: 'doughnut', data: { labels: ['Scope 1', 'Scope 2', 'Scope 3'], datasets: [{ data: [window.pjTotals.s1, window.pjTotals.s2, window.pjTotals.s3], backgroundColor: ['#B5591F', '#7B3F9C', '#2E6B4C'], borderWidth: 0 }] },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+  }
+
+  function initCharts() {
+    blChart = new Chart(document.getElementById('blChart').getContext('2d'), {
+      type: 'bar', data: { labels: [], datasets: [ { label: 'Scope 1', data: [], backgroundColor: '#B5591F', stack: 'Stack 0' }, { label: 'Scope 2', data: [], backgroundColor: '#1d4e89', stack: 'Stack 0' }, { label: 'Scope 3', data: [], backgroundColor: '#2E6B4C', stack: 'Stack 0' } ]},
+      options: { responsive: true, maintainAspectRatio: false, scales: { y: { stacked: true }, x: { stacked: true } } }
+    });
+    pjChart = new Chart(document.getElementById('pjChart').getContext('2d'), {
+      type: 'bar', data: { labels: [], datasets: [ { label: 'Scope 1', data: [], backgroundColor: '#B5591F', stack: 'Stack 0' }, { label: 'Scope 2', data: [], backgroundColor: '#7B3F9C', stack: 'Stack 0' }, { label: 'Scope 3', data: [], backgroundColor: '#2E6B4C', stack: 'Stack 0' } ]},
+      options: { responsive: true, maintainAspectRatio: false, scales: { y: { stacked: true }, x: { stacked: true } } }
+    });
+  }
+
+  document.getElementById('printCreditBtn').onclick = function() { window.print(); };
+
+  // ----------------------------------------------------
+  // ส่งออก Excel (ExcelJS + FileSaver)
+  // ----------------------------------------------------
+  function recordsToRows(records, caseLabel) {
+    return (records || []).map(function (r) {
+      var s1 = (r.diesel * EFS.diesel) + (r.gas * EFS.gasoline);
+      var s2 = r.elec * EFS.elec;
+      var s3 = (r.water * EFS.water) + ((r.wasteLF || 0) * EFS.waste_lf);
+      return {
+        caseLabel: caseLabel,
+        name: r.name,
+        diesel: r.diesel, gas: r.gas, elec: r.elec, water: r.water,
+        wasteLF: r.wasteLF,
+        s1: s1, s2: s2, s3: s3, total: s1 + s2 + s3
+      };
+    });
+  }
+
+  function styleHeader(row) {
+    row.eachCell(function (cell) {
+      cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1D4E89' } };
+      cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+    });
+    row.height = 28;
+  }
+
+  async function buildWorkbook(mode) {
+    if (typeof ExcelJS === 'undefined') {
+      throw new Error('โหลด ExcelJS ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วรีเฟรชหน้า');
+    }
+    var wb = new ExcelJS.Workbook();
+    wb.creator = 'CFO T-VER Office';
+    wb.created = new Date();
+
+    var headers = [
+      'กรณี', 'เดือน/รอบบิล',
+      'ดีเซล (L)', 'เบนซิน (L)', 'ไฟฟ้า (kWh)', 'ประปา (m³)',
+      'ขยะทั่วไป (kg)',
+      'Scope1 (kgCO2e)', 'Scope2 (kgCO2e)', 'Scope3 (kgCO2e)', 'รวม (kgCO2e)'
+    ];
+
+    function addSheet(name, rows, totals, year) {
+      var ws = wb.addWorksheet(name);
+      ws.addRow(['ระบบประเมิน CFO สำนักงาน & คาร์บอนเครดิต T-VER']).font = { bold: true, size: 14 };
+      ws.addRow(['ปีที่ประเมิน', year || '']);
+      ws.addRow(['สร้างเมื่อ', new Date().toLocaleString('th-TH')]);
+      ws.addRow([]);
+      var hr = ws.addRow(headers);
+      styleHeader(hr);
+      rows.forEach(function (r) {
+        ws.addRow([
+          r.caseLabel, r.name,
+          r.diesel, r.gas, r.elec, r.water,
+          r.wasteLF,
+          +r.s1.toFixed(2), +r.s2.toFixed(2), +r.s3.toFixed(2), +r.total.toFixed(2)
+        ]);
+      });
+      ws.addRow([]);
+      ws.addRow(['สรุป Scope 1', totals ? +totals.s1.toFixed(2) : 0, 'kgCO₂e']);
+      ws.addRow(['สรุป Scope 2', totals ? +totals.s2.toFixed(2) : 0, 'kgCO₂e']);
+      ws.addRow(['สรุป Scope 3', totals ? +totals.s3.toFixed(2) : 0, 'kgCO₂e']);
+      ws.addRow(['ยอดรวม', totals ? +totals.total.toFixed(2) : 0, 'kgCO₂e']).font = { bold: true };
+      ws.columns.forEach(function (col) { col.width = 14; });
+      ws.getColumn(1).width = 16;
+      ws.getColumn(2).width = 16;
+      return ws;
+    }
+
+    var yearBl = (document.getElementById('cfoYear') || {}).value || '';
+    var yearPj = (document.getElementById('pjYear') || {}).value || yearBl;
+
+    if (mode === 'cfo' || mode === 'all') {
+      addSheet('กรณีฐาน_CFO', recordsToRows(window.blRecords, 'กรณีฐาน'), window.blTotals, yearBl);
+    }
+    if (mode === 'all') {
+      addSheet('กรณีโครงการ', recordsToRows(window.pjRecords, 'กรณีโครงการ'), window.pjTotals, yearPj);
+      var reduceKg = window.pjTotals.total > 0 ? Math.max(0, (window.blTotals.total || 0) - window.pjTotals.total) : 0;
+      var wsC = wb.addWorksheet('คาร์บอนเครดิต_T-VER');
+      wsC.addRow(['สรุปคาร์บอนเครดิต T-VER']).font = { bold: true, size: 14 };
+      wsC.addRow(['ปี (กรณีฐาน)', yearBl]);
+      wsC.addRow(['ปี (กรณีโครงการ)', yearPj]);
+      wsC.addRow([]);
+      wsC.addRow(['รายการ', 'ค่า', 'หน่วย']);
+      styleHeader(wsC.getRow(5));
+      wsC.addRow(['กรณีฐานรวม', +(window.blTotals.total || 0).toFixed(2), 'kgCO₂e']);
+      wsC.addRow(['กรณีโครงการรวม', +(window.pjTotals.total || 0).toFixed(2), 'kgCO₂e']);
+      wsC.addRow(['ลดได้', +reduceKg.toFixed(2), 'kgCO₂e']);
+      wsC.addRow(['คาร์บอนเครดิต', +(netCreditKg(reduceKg) / 1000).toFixed(3), 'tCO₂e']).font = { bold: true };
+      wsC.columns = [{ width: 22 }, { width: 16 }, { width: 12 }];
+    }
+    return wb;
+  }
+
+  async function downloadWorkbook(mode, filename) {
+    try {
+      var wb = await buildWorkbook(mode);
+      var buffer = await wb.xlsx.writeBuffer();
+      var blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      if (typeof saveAs === 'function') {
+        saveAs(blob, filename);
+      } else {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url; a.download = filename; a.click();
+        URL.revokeObjectURL(url);
+      }
+    } catch (err) {
+      window.showAppModal("ส่งออกไม่สำเร็จ", "ส่งออก Excel ไม่สำเร็จ\n" + (err && err.message ? err.message : err), "error");
+      console.error(err);
+    }
+  }
+
+  function bindExport(id, mode, nameFn) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('click', function () {
+      var y = (document.getElementById('cfoYear') || {}).value || new Date().getFullYear();
+      downloadWorkbook(mode, nameFn(y));
+    });
+  }
+  bindExport('exportCfoOnlyBtn', 'cfo', function (y) { return 'CFO_กรณีฐาน_' + y + '.xlsx'; });
+  bindExport('exportExcelBtn', 'all', function (y) { return 'CFO_TVER_ทั้งหมด_' + y + '.xlsx'; });
+  bindExport('exportExcelBtn2', 'all', function (y) { return 'CFO_TVER_ทั้งหมด_' + y + '.xlsx'; });
+
+  // นำเข้า Excel: จับคู่คอลัมน์จาก "ชื่อหัวตาราง" (ไม่เดาตามตำแหน่ง) และให้ยืนยันก่อนแทนที่ข้อมูล
+  var IMPORT_FIELDS = [
+    ['name', 'เดือน', /เดือน|รอบบิล|month|period/i],
+    ['diesel', 'ดีเซล', /ดีเซล|diesel|เชื้อเพลิง/i],
+    ['gas', 'เบนซิน', /เบนซิน|gasoline|petrol/i],
+    ['elec', 'ไฟฟ้า', /ไฟฟ้า|kwh|electric/i],
+    ['water', 'ประปา', /ประปา|น้ำ|water/i],
+    ['wasteLF', 'ขยะ', /ขยะ|waste/i]
+  ];
+  var IMPORT_SKIP_HDR = /scope|kgco|co2|รวม|total/i;
+  var IMPORT_SKIP_ROW = /รวม|สรุป|total|scope|ปีที่|สร้างเมื่อ|กรณี/i;
+  function xlCell(cell) {
+    var v = cell.value;
+    if (v && typeof v === 'object' && !(v instanceof Date)) {
+      if ('result' in v) return v.result;
+      if (v.richText) return v.richText.map(function (r) { return r.text; }).join('');
+      if (v.text) return v.text;
+    }
+    return v;
+  }
+  function xlNum(v) {
+    if (typeof v === 'number') return v;
+    if (v == null || v === '') return null;
+    var m = String(v).replace(/[,\s]/g, '').match(/^-?\d*\.?\d+/);
+    return m ? parseFloat(m[0]) : NaN;
+  }
+  function colLetter(n) { var t = ''; while (n > 0) { var r = (n - 1) % 26; t = String.fromCharCode(65 + r) + t; n = Math.floor((n - 1) / 26); } return t; }
+
+  async function importExcelToRecords(file, isProject) {
+    if (!file) return;
+    if (typeof ExcelJS === 'undefined') { window.showAppModal('โหลดไม่สำเร็จ', 'โหลด ExcelJS ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต', 'error'); return; }
+    try {
+      var wb = new ExcelJS.Workbook();
+      await wb.xlsx.load(await file.arrayBuffer());
+      var ws = wb.worksheets[0];
+      if (!ws) { window.showAppModal('ไม่พบชีต', 'ไม่พบชีตในไฟล์ Excel', 'info'); return; }
+      var monthNames = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+
+      // 1) หาแถวหัวตาราง + จับคู่คอลัมน์ด้วยชื่อหัว
+      var map = null, hdrRow = 0, maxCol = Math.max(ws.columnCount, 1);
+      for (var r = 1; r <= Math.min(ws.rowCount, 20) && !map; r++) {
+        var cand = {}, hits = 0;
+        for (var c = 1; c <= maxCol; c++) {
+          var t = String(xlCell(ws.getRow(r).getCell(c)) || '');
+          if (!t) continue;
+          IMPORT_FIELDS.forEach(function (f) {
+            if (cand[f[0]] || !f[2].test(t)) return;
+            if (f[0] !== 'name' && IMPORT_SKIP_HDR.test(t)) return;
+            cand[f[0]] = c; if (f[0] !== 'name') hits++;
+          });
+        }
+        if (hits >= 2) { map = cand; hdrRow = r; }
+      }
+      if (!map) {
+        window.showAppModal('ไม่พบหัวตาราง', 'ไฟล์ต้องมีหัวคอลัมน์ เช่น เดือน, ดีเซล, เบนซิน, ไฟฟ้า, ประปา, ขยะ\n(ลองกด "ส่งออก Excel" เพื่อดูรูปแบบที่ใช้ได้)', 'info');
+        return;
+      }
+      if (!map.name) map.name = 1;
+
+      // 2) อ่านข้อมูล ต่ำกว่าแถวหัวจนถึงแถวว่าง
+      var rows = [], warn = { neg: 0, bad: 0 };
+      for (var rr = hdrRow + 1; rr <= ws.rowCount; rr++) {
+        var row = ws.getRow(rr), raw = xlCell(row.getCell(map.name));
+        var blank = true; for (var k = 1; k <= maxCol; k++) { if (xlCell(row.getCell(k)) != null && xlCell(row.getCell(k)) !== '') blank = false; }
+        if (blank) { if (rows.length) break; else continue; }
+        if (raw == null || raw === '') continue;
+        var nm;
+        if (raw instanceof Date) nm = monthNames[raw.getMonth()];
+        else if (typeof raw === 'number' && raw >= 1 && raw <= 12) nm = monthNames[raw - 1];
+        else nm = String(raw).trim();
+        if (IMPORT_SKIP_ROW.test(nm)) continue;
+        var rec = { id: (isProject ? 'pj' : 'bl') + Date.now() + rows.length, name: nm, diesel: 0, gas: 0, elec: 0, water: 0, wasteLF: 0 };
+        ['diesel', 'gas', 'elec', 'water', 'wasteLF'].forEach(function (f) {
+          if (!map[f]) return;
+          var n = xlNum(xlCell(row.getCell(map[f])));
+          if (n === null) return;
+          if (isNaN(n)) { warn.bad++; return; }
+          if (n < 0) { warn.neg++; n = 0; }
+          rec[f] = n;
+        });
+        rows.push(rec);
+      }
+      if (!rows.length) { window.showAppModal('ไม่มีข้อมูล', 'พบหัวตารางแต่ไม่มีแถวข้อมูลใต้หัว', 'info'); return; }
+
+      // 3) สรุปให้ยืนยันก่อนแทนที่
+      var used = IMPORT_FIELDS.filter(function (f) { return map[f[0]]; }).map(function (f) { return f[1] + '=' + colLetter(map[f[0]]); });
+      var missing = IMPORT_FIELDS.filter(function (f) { return !map[f[0]]; }).map(function (f) { return f[1]; });
+      var msg = 'พบ ' + rows.length + ' แถว (หัวตารางแถวที่ ' + hdrRow + ')\nคอลัมน์ที่อ่าน: ' + used.join(', ') +
+        (missing.length ? '\nไม่พบคอลัมน์ (ใส่ 0): ' + missing.join(', ') : '') +
+        (warn.neg ? '\nค่าติดลบ ' + warn.neg + ' ช่อง นับเป็น 0' : '') +
+        (warn.bad ? '\nอ่านเป็นตัวเลขไม่ได้ ' + warn.bad + ' ช่อง นับเป็น 0' : '') +
+        '\nตัวอย่างแถวแรก: ' + rows[0].name + ' | ดีเซล ' + rows[0].diesel + ' | ไฟฟ้า ' + rows[0].elec +
+        '\n\nแทนที่ข้อมูลปัจจุบันหรือไม่?';
+      if (!confirm(msg)) return;
+      if (typeof logChange === 'function') logChange('นำเข้า Excel (' + (isProject ? 'Project' : 'Baseline') + '): ' + file.name + ' ' + rows.length + ' แถว');
+      if (isProject) { window.pjRecords = rows; window.renderPjAll(); window.recalcPj(); }
+      else { window.blRecords = rows; window.renderBlAll(); window.recalcBl(); }
+    } catch (e) {
+      window.showAppModal("นำเข้าไม่สำเร็จ", "นำเข้า Excel ไม่สำเร็จ\n" + e.message, "error");
+    }
+  }
+  var impBl = document.getElementById('importBlExcel');
+  if (impBl) impBl.addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (f) importExcelToRecords(f, false);
+    e.target.value = '';
+  });
+  var impPj = document.getElementById('importPjExcel');
+  if (impPj) impPj.addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (f) importExcelToRecords(f, true);
+    e.target.value = '';
+  });
+
+
+  // ==========================================
+  // v4-3: EF ที่แก้ได้ / ตัวปรับลดเครดิต / สารทำความเย็น / validation / audit log
+  // ==========================================
+  var STORE_KEY = 'cfo_tver_v43';
+  var DEFAULT_EFS = JSON.parse(JSON.stringify(EFS));
+  var meta = { efMode: 'auto', src: '', year: '', credit: { leak: 0, unc: 0, buf: 0 }, log: [] };
+  try { var saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); if (saved) { Object.assign(EFS, saved.efs || {}); meta = Object.assign(meta, saved.meta || {}); } } catch (e) {}
+  function persist() { try { localStorage.setItem(STORE_KEY, JSON.stringify({ efs: EFS, meta: meta })); } catch (e) {} }
+
+  var toastTimer = null;
+  window.toast = function (msg) {
+    var t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block';
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.style.display = 'none'; }, 2800);
+  };
+
+  // ===== Custom Modal (แทน alert) =====
+  window.showAppModal = function (title, message, type) {
+    type = type || 'success'; // success | error | info
+    var modal = document.getElementById('appModal');
+    var icon = document.getElementById('appModalIcon');
+    var titleEl = document.getElementById('appModalTitle');
+    var msgEl = document.getElementById('appModalMsg');
+    modal.classList.remove('error', 'info', 'success');
+    modal.classList.add(type === 'error' ? 'error' : (type === 'info' ? 'info' : 'success'));
+    icon.textContent = type === 'error' ? '!' : (type === 'info' ? 'i' : '✓');
+    titleEl.textContent = title || (type === 'error' ? 'เกิดข้อผิดพลาด' : 'สำเร็จ');
+    msgEl.textContent = message || '';
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+  };
+  function closeAppModal() {
+    var modal = document.getElementById('appModal');
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+  }
+  document.getElementById('appModalOk').addEventListener('click', closeAppModal);
+  document.querySelector('#appModal .app-modal-backdrop').addEventListener('click', closeAppModal);
+
+  window.safeNum = function (val) {
+    var n = parseFloat(val);
+    if (n < 0) { window.toast('ค่าติดลบไม่ได้ จึงนับเป็น 0'); return 0; }
+    return isFinite(n) ? n : 0;
+  };
+
+  function logChange(msg) {
+    meta.log.push({ t: new Date().toISOString(), m: msg });
+    if (meta.log.length > 200) meta.log = meta.log.slice(-200);
+    persist(); renderLog();
+  }
+  function renderLog() {
+    var ol = document.getElementById('auditLog'); ol.innerHTML = '';
+    meta.log.slice(-20).reverse().forEach(function (e) {
+      var li = document.createElement('li'); li.textContent = e.t.replace('T', ' ').slice(0, 19) + '  ' + e.m; ol.appendChild(li);
+    });
+    if (!meta.log.length) ol.innerHTML = '<li>ยังไม่มีการเปลี่ยนค่า</li>';
+  }
+  document.getElementById('dlAuditBtn').addEventListener('click', function () {
+    var blob = new Blob([JSON.stringify({ efs: EFS, source: meta.src, efYear: meta.year, creditParams: meta.credit, log: meta.log }, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'audit-log.json'; a.click();
+  });
+
+  function refreshEfLabels() {
+    Object.keys(EFS).forEach(function (k) {
+      document.querySelectorAll('[data-ef="' + k + '"]').forEach(function (el) { el.textContent = EFS[k]; });
+      var inp = document.getElementById('efIn_' + k); if (inp) inp.value = EFS[k];
+    });
+    document.getElementById('efSrc').value = meta.src || '';
+    document.getElementById('efYear').value = meta.year || '';
+  }
+  Object.keys(EFS).forEach(function (k) {
+    document.getElementById('efIn_' + k).addEventListener('change', function () {
+      var n = parseFloat(this.value);
+      if (!(n >= 0)) { window.toast('EF ต้องเป็นตัวเลขที่ไม่ติดลบ'); this.value = EFS[k]; return; }
+      logChange('EF ' + k + ': ' + EFS[k] + ' → ' + n);
+      EFS[k] = n; refreshEfLabels(); persist(); window.recalcBl(); window.recalcPj();
+    });
+  });
+  ['efSrc', 'efYear'].forEach(function (id) {
+    document.getElementById(id).addEventListener('change', function () {
+      var key = id === 'efSrc' ? 'src' : 'year';
+      logChange('EF ' + key + ': "' + (meta[key] || '') + '" → "' + this.value + '"');
+      meta[key] = this.value; persist();
+    });
+  });
+
+  window.getCreditParams = function () {
+    function v(id) { var n = parseFloat(document.getElementById(id).value); return Math.min(100, Math.max(0, isFinite(n) ? n : 0)); }
+    return { leak: v('cpLeak'), unc: v('cpUnc'), buf: v('cpBuf') };
+  };
+  [['cpLeak', 'leak', 'Leakage'], ['cpUnc', 'unc', 'Uncertainty'], ['cpBuf', 'buf', 'Buffer']].forEach(function (c) {
+    var el = document.getElementById(c[0]); el.value = meta.credit[c[1]] || 0;
+    el.addEventListener('change', function () {
+      var old = meta.credit[c[1]]; meta.credit = window.getCreditParams();
+      this.value = meta.credit[c[1]];
+      logChange(c[2] + ' %: ' + old + ' → ' + meta.credit[c[1]]); updateCreditPage();
+    });
+  });
+
+  // สารทำความเย็น (GWP อ้างอิง IPCC AR4 — แก้ได้)
+  var GWP_PRESETS = [['R-32', 675], ['R-410A', 2088], ['R-134a', 1430], ['R-22', 1810], ['R-404A', 3922], ['R-407C', 1774], ['กำหนดเอง', 0]];
+  function rfArr(c) { return c === 'bl' ? blRefrig : pjRefrig; }
+  function rfRecalc(c) { c === 'bl' ? window.recalcBl() : window.recalcPj(); }
+  function rfRender(c) {
+    var el = document.getElementById(c === 'bl' ? 'refrigBlList' : 'refrigPjList'); el.innerHTML = '';
+    rfArr(c).forEach(function (r, i) {
+      var row = document.createElement('div'); row.className = 'rf-row';
+      row.innerHTML = '<select onchange="rfPick(\'' + c + '\',' + i + ',this.value)">' +
+        GWP_PRESETS.map(function (p) { return '<option' + (p[0] === r.name ? ' selected' : '') + '>' + p[0] + '</option>'; }).join('') + '</select>' +
+        '<input type="number" min="0" step="any" value="' + r.gwp + '" title="GWP" onchange="rfSet(\'' + c + '\',' + i + ',\'gwp\',this.value)">' +
+        '<input type="number" min="0" step="any" value="' + r.amount + '" placeholder="กก. ที่เติม" title="ปริมาณที่เติม (กก.)" onchange="rfSet(\'' + c + '\',' + i + ',\'amount\',this.value)">' +
+        '<span class="ef-note">= ' + fmt(r.gwp * r.amount) + ' kgCO₂e</span>' +
+        '<button class="rm-btn" type="button" onclick="rfDel(\'' + c + '\',' + i + ')">×</button>';
+      el.appendChild(row);
+    });
+  }
+  window.rfPick = function (c, i, name) {
+    var p = GWP_PRESETS.filter(function (x) { return x[0] === name; })[0];
+    var r = rfArr(c)[i]; r.name = name; if (name !== 'กำหนดเอง') r.gwp = p[1];
+    rfRender(c); rfRecalc(c);
+  };
+  window.rfSet = function (c, i, k, v) { rfArr(c)[i][k] = window.safeNum(v); rfRender(c); rfRecalc(c); };
+  window.rfDel = function (c, i) { rfArr(c).splice(i, 1); rfRender(c); rfRecalc(c); };
+  document.getElementById('addRefrigBlBtn').addEventListener('click', function () { blRefrig.push({ name: 'R-32', gwp: 675, amount: 0 }); rfRender('bl'); });
+  document.getElementById('addRefrigPjBtn').addEventListener('click', function () { pjRefrig.push({ name: 'R-32', gwp: 675, amount: 0 }); rfRender('pj'); });
+
+  refreshEfLabels(); renderLog();
+
+  // ---- ชุดค่า EF แบบเลือกอัตโนมัติ ----
+  // ค่าที่เป็น null = ชุดนี้ไม่ได้ระบุ ใช้ค่าปัจจุบันต่อ (ไม่เดา)
+  var EF_PRESETS = {
+    tgo2569: { name: 'อบก. มีผล 1 ม.ค. 2569', year: '2569 (2026)',
+      src: 'อบก. ประกาศ EF ไฟฟ้า Scope 2 = 0.4750 kgCO₂e/kWh มีผล 1 ม.ค. 2569',
+      vals: { elec: 0.4750 }, verified: ['elec'] },
+    tgo2565: { name: 'อบก. ฉบับอัปเดต เม.ย. 2565', year: '2565 (2022)',
+      src: 'อบก. EF CFO ฉบับอัปเดต เม.ย. 2565 (อ้างอิง IPCC / DEDE)',
+      vals: { diesel: 2.7406, gasoline: 2.2327, elec: 0.4999 }, verified: ['diesel', 'gasoline', 'elec'] },
+    file: { name: 'ค่าเดิมในไฟล์', year: '', src: 'ค่าเดิมในไฟล์ (ไม่ระบุที่มา)',
+      vals: DEFAULT_EFS, verified: [] }
+  };
+  var EF_LABEL = { diesel: 'ดีเซล', gasoline: 'เบนซิน', elec: 'ไฟฟ้า', water: 'ประปา', waste_lf: 'ขยะ' };
+  function pickByYear() { return (parseInt(document.getElementById('cfoYear').value, 10) || 0) >= 2026 ? 'tgo2569' : 'tgo2565'; }
+  function efStatusText(id) {
+    var P = EF_PRESETS[id]; if (!P) return 'กำหนดเอง: ผู้ใช้รับผิดชอบความถูกต้องของค่าและแหล่งที่มา';
+    var ok = P.verified.map(function (k) { return EF_LABEL[k]; });
+    var rest = Object.keys(EF_LABEL).filter(function (k) { return P.verified.indexOf(k) < 0; }).map(function (k) { return EF_LABEL[k]; });
+    return 'ใช้ชุด "' + P.name + '" — ตรงกับเอกสาร อบก.: ' + (ok.join(', ') || 'ไม่มี') + ' | ยังไม่ได้ยืนยัน (คงค่าเดิม): ' + rest.join(', ') + ' ควรตรวจกับ อบก. ก่อนยื่นจริง';
+  }
+  function applyPreset(id) {
+    var P = EF_PRESETS[id], changed = [];
+    Object.keys(P.vals).forEach(function (k) {
+      if (P.vals[k] != null && EFS[k] !== P.vals[k]) { changed.push(k + ' ' + EFS[k] + '→' + P.vals[k]); EFS[k] = P.vals[k]; }
+    });
+    if (P.src !== meta.src || P.year !== meta.year) { meta.src = P.src; meta.year = P.year; }
+    if (changed.length) logChange('ใช้ชุด EF "' + P.name + '": ' + changed.join(', '));
+    refreshEfLabels(); persist(); window.recalcBl(); window.recalcPj();
+  }
+  function syncPresetUI() {
+    document.getElementById('efPreset').value = meta.efMode;
+    var id = meta.efMode === 'auto' ? pickByYear() : meta.efMode;
+    document.getElementById('efStatus').textContent = (meta.efMode === 'auto' ? 'อัตโนมัติตามปี ' + document.getElementById('cfoYear').value + ' → ' : '') + efStatusText(id);
+  }
+  function applyMode(mode) {
+    meta.efMode = mode; persist();
+    if (mode === 'auto') applyPreset(pickByYear()); else if (mode !== 'custom') applyPreset(mode);
+    syncPresetUI();
+  }
+  document.getElementById('efPreset').addEventListener('change', function () { applyMode(this.value); });
+  document.getElementById('cfoYear').addEventListener('change', function () { if (meta.efMode === 'auto') applyMode('auto'); else syncPresetUI(); });
+  Object.keys(EFS).concat(['efSrc', 'efYear']).forEach(function (k) {
+    var el = document.getElementById(EFS.hasOwnProperty(k) ? 'efIn_' + k : k);
+    el.addEventListener('change', function () { meta.efMode = 'custom'; persist(); syncPresetUI(); });
+  });
+  if (meta.efMode === 'auto') applyPreset(pickByYear());
+  syncPresetUI();
+
+  window.renderBlAll();
+  window.renderPjAll();
+  initCharts();
+  window.recalcBl();
+  window.recalcPj();
+
+  // ===== PWA Service Worker Registration =====
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js')
+        .then(function (reg) {
+          console.log('Service Worker registered:', reg.scope);
+        })
+        .catch(function (err) {
+          console.warn('Service Worker registration failed:', err);
+        });
+    });
+  }
+
+</script>
+</body>
+</html>
