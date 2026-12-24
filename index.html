@@ -615,7 +615,6 @@
             <option value="auto">เลือกอัตโนมัติตามปีที่กรอก</option>
             <option value="tgo2569">อบก. มีผล 1 ม.ค. 2569 (ปี 2026 เป็นต้นไป)</option>
             <option value="tgo2565">อบก. ฉบับอัปเดต เม.ย. 2565</option>
-            <option value="file">ค่าเดิมในไฟล์</option>
             <option value="custom">กำหนดเอง</option>
           </select>
           <p class="note-sm" id="efStatus"></p>
@@ -625,12 +624,14 @@
         <div><label for="efIn_diesel">ดีเซล (kgCO₂e/ลิตร)</label><input type="number" step="any" min="0" id="efIn_diesel"></div>
         <div><label for="efIn_gasoline">เบนซิน (kgCO₂e/ลิตร)</label><input type="number" step="any" min="0" id="efIn_gasoline"></div>
         <div><label for="efIn_elec">ไฟฟ้า (kgCO₂e/kWh)</label><input type="number" step="any" min="0" id="efIn_elec"></div>
+        <div style="grid-column:1/-1;"><label for="waterSrc">ผู้ให้บริการน้ำประปา (อบก. CFP ต.ค. 2569)</label><select id="waterSrc" style="width:100%;padding:.5rem;"><option value="0.5167">การประปาส่วนภูมิภาค (0.5167)</option><option value="0.7836">การประปานครหลวง (0.7836)</option><option value="0.2512">การนิคมอุตสาหกรรม (0.2512)</option><option value="">กำหนดเอง</option></select></div>
+        <div style="grid-column:1/-1;"><label for="wasteSrc">วิธีกำจัดขยะ (อบก. CFP ต.ค. 2569)</label><select id="wasteSrc" style="width:100%;padding:.5rem;"><option value="0.7933">ฝังกลบถูกหลักสุขาภิบาล (0.7933)</option><option value="1.0387">เทกอง (1.0387)</option><option value="0.0175">ฝังกลบที่นำก๊าซมีเทนไปใช้ (0.0175)</option><option value="">กำหนดเอง</option></select></div>
         <div><label for="efIn_water">ประปา (kgCO₂e/m³)</label><input type="number" step="any" min="0" id="efIn_water"></div>
         <div><label for="efIn_waste_lf">ขยะฝังกลบ (kgCO₂e/กก.)</label><input type="number" step="any" min="0" id="efIn_waste_lf"></div>
         <div><label for="efYear">ปีของค่า EF</label><input type="text" class="txt" id="efYear" placeholder="เช่น 2025"></div>
         <div style="grid-column: 1 / -1;"><label for="efSrc">แหล่งอ้างอิง (จำเป็นสำหรับ verifier)</label><input type="text" class="txt" id="efSrc" placeholder="เช่น อบก. ค่า EF ฉบับ ... / ชื่อเอกสาร + เลขที่"></div>
       </div>
-      <p class="note-sm">ดีเซล เบนซิน และไฟฟ้า ตรงกับตาราง EF CFO ของ อบก. (อัปเดต ก.พ. 2569) ส่วนประปาและขยะฝังกลบยังเป็นค่าเดิมในไฟล์ ยังไม่ได้ยืนยันกับตาราง Scope 3 กรุณาตรวจและกรอกแหล่งที่มาก่อนใช้ยื่นจริง ทุกการแก้ไขถูกบันทึกในประวัติท้ายหน้าคาร์บอนเครดิต</p>
+      <p class="note-sm">ดีเซล เบนซิน และไฟฟ้า ตรงกับตาราง EF CFO ของ อบก. (อัปเดต ก.พ. 2569) ประปาและขยะใช้ตาราง Emission Factor (CFP) ของ อบก. อัปเดต 2 ต.ค. 2569 (บังคับใช้ 1 ต.ค. 2569) เลือกผู้ให้บริการน้ำและวิธีกำจัดขยะให้ตรงกับสำนักงาน ทุกการแก้ไขถูกบันทึกในประวัติท้ายหน้าสรุป</p>
     </section>
 
     <div class="global-actions">
@@ -650,8 +651,8 @@
               <th class="num">ดีเซล/เชื้อเพลิง<br><span class="ef-note">EF = <b data-ef="diesel">2.7403</b></span></th>
               <th class="num">เบนซิน (ลิตร)<br><span class="ef-note">EF = <b data-ef="gasoline">2.2325</b></span></th>
               <th class="num">ไฟฟ้า (kWh)<br><span class="ef-note">EF = <b data-ef="elec">0.4750</b></span></th>
-              <th class="num">ประปา (m³)<br><span class="ef-note">EF = <b data-ef="water">0.314</b></span></th>
-              <th class="num">ขยะทั่วไป (กก.)<br><span class="ef-note">EF = <b data-ef="waste_lf">0.512</b></span></th>
+              <th class="num">ประปา (m³)<br><span class="ef-note">EF = <b data-ef="water">0.5167</b></span></th>
+              <th class="num">ขยะทั่วไป (กก.)<br><span class="ef-note">EF = <b data-ef="waste_lf">0.7933</b></span></th>
               <th style="width: 50px;"></th>
             </tr>
           </thead>
@@ -704,8 +705,8 @@
               <th class="num">ดีเซล/เชื้อเพลิง<br><span class="ef-note">EF = <b data-ef="diesel">2.7403</b></span></th>
               <th class="num">เบนซิน (ลิตร)<br><span class="ef-note">EF = <b data-ef="gasoline">2.2325</b></span></th>
               <th class="num">ไฟฟ้า (kWh)<br><span class="ef-note">EF = <b data-ef="elec">0.4750</b></span></th>
-              <th class="num">ประปา (m³)<br><span class="ef-note">EF = <b data-ef="water">0.314</b></span></th>
-              <th class="num">ขยะทั่วไป (กก.)<br><span class="ef-note">EF = <b data-ef="waste_lf">0.512</b></span></th>
+              <th class="num">ประปา (m³)<br><span class="ef-note">EF = <b data-ef="water">0.5167</b></span></th>
+              <th class="num">ขยะทั่วไป (กก.)<br><span class="ef-note">EF = <b data-ef="waste_lf">0.7933</b></span></th>
               <th style="width: 50px;"></th>
             </tr>
           </thead>
@@ -725,6 +726,7 @@
 
   <!-- ========== VIEW 3: CARBON CREDIT ========== -->
   <div id="view-credit" class="view">
+      <div class="note-box" id="creditWarn" role="alert" hidden style="border-color:#B5591F;margin-bottom:1rem;"></div>
     <div class="credit-hero">
       <div class="stat-card baseline-card">
         <div class="stat-label">กรณีฐาน (Baseline)</div>
@@ -737,9 +739,9 @@
         <div class="stat-unit">tCO₂e</div>
       </div>
       <div class="stat-card highlight">
-        <div class="stat-label">เครดิตที่อาจได้ (ประมาณ)</div>
+        <div class="stat-label">ปริมาณลดโดยประมาณ</div>
         <div class="stat-value" id="creditPotential">0</div>
-        <div class="stat-unit">tCO₂e / เครดิต</div>
+        <div class="stat-unit">tCO₂e</div>
       </div>
     </div>
 
@@ -762,13 +764,13 @@
     </section>
 
     <section>
-      <h2 style="color: var(--credit);">สรุปการลดก๊าซเรือนกระจก / เครดิตโดยประมาณ</h2>
+      <h2 style="color: var(--credit);">สรุปการลดก๊าซเรือนกระจกโดยประมาณ</h2>
       <table class="info-table">
         <tr><th>รายการ</th><th class="num">ค่า</th></tr>
         <tr><td>กรณีฐาน (Baseline) รวม</td><td class="num" id="sumBlKg">0 kgCO₂e</td></tr>
         <tr><td>กรณีโครงการ (Project) รวม</td><td class="num" id="sumPjKg">0 kgCO₂e</td></tr>
         <tr><td>การลดการปล่อย (Baseline − Project)</td><td class="num" id="reduceKg">0 kgCO₂e</td></tr>
-        <tr><td><strong>คาร์บอนเครดิตโดยประมาณ (สุทธิ)</strong></td><td class="num" id="creditTons"><strong>0 tCO₂e</strong></td></tr>
+        <tr><td><strong>ปริมาณลดโดยประมาณ (ยังไม่ใช่เครดิตที่รับรอง)</strong></td><td class="num" id="creditTons"><strong>0 tCO₂e</strong></td></tr>
       </table>
     </section>
 
@@ -782,13 +784,13 @@
     <section>
       <h2 style="color: var(--ink-soft);">ประวัติการเปลี่ยนค่า (Audit log)</h2>
       <ol id="auditLog"></ol>
-      <button class="line-btn" id="dlAuditBtn" type="button" style="margin-top:.6rem;">ดาวน์โหลดประวัติ (JSON)</button>
+      <button type="button" id="clearDataBtn">ล้างข้อมูลที่กรอก</button> <button class="line-btn" id="dlAuditBtn" type="button" style="margin-top:.6rem;">ดาวน์โหลดประวัติ (JSON)</button>
     </section>
 
     <div class="action-bar">
       <button class="action-btn action-print" id="printCreditBtn" type="button">
         <span class="action-icon"><svg class="i" aria-hidden="true"><use href="#i-print"/></svg></span>
-        <span class="action-text">พิมพ์รายงานคาร์บอนเครดิต</span>
+        <span class="action-text">พิมพ์รายงานสรุป</span>
       </button>
       <button class="action-btn action-excel" id="exportExcelBtn2" type="button">
         <span class="action-icon"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg></span>
@@ -990,7 +992,7 @@
   // ==========================================
   // ORIGINAL APPLICATION LOGIC
   // ==========================================
-  var EFS = { diesel: 2.7403, gasoline: 2.2325, elec: 0.4750, water: 0.314, waste_lf: 0.512 };
+  var EFS = { diesel: 2.7403, gasoline: 2.2325, elec: 0.4750, water: 0.5167, waste_lf: 0.7933 };
   window.blRecords = [ { id: 'bl1', name: 'มกราคม', diesel: 0, gas: 0, elec: 0, water: 0, wasteLF: 0 } ];
   window.pjRecords = [ { id: 'pj1', name: 'มกราคม', diesel: 0, gas: 0, elec: 0, water: 0, wasteLF: 0 } ];
   var blRefrig = []; var pjRefrig = [];
@@ -1035,8 +1037,9 @@
       s2 += (r.elec * EFS.elec);
       s3 += (r.water * EFS.water) + ((r.wasteLF || 0) * EFS.waste_lf);
     });
-    refrig.forEach(function(ref) { s1 += (ref.gwp * ref.amount); });
-    return { s1: s1, s2: s2, s3: s3, total: s1 + s2 + s3 };
+    var nk = 0;
+    refrig.forEach(function(ref) { if (ref.name === 'R-22') nk += ref.gwp * ref.amount; else s1 += ref.gwp * ref.amount; });
+    return { s1: s1, s2: s2, s3: s3, total: s1 + s2 + s3, nk: nk };
   }
 
   window.renderBlCombined = function() {
@@ -1145,6 +1148,14 @@
   };
 
   function netCreditKg(kg) { return kg; }
+  function monthProblem() {
+    function keys(a) { return a.map(function (r) { return String(r.name).trim(); }).sort(); }
+    var b = keys(window.blRecords), p = keys(window.pjRecords);
+    if (new Set(b).size !== b.length || new Set(p).size !== p.length) return 'มีชื่อเดือนซ้ำ';
+    if (JSON.stringify(b) !== JSON.stringify(p)) return 'เดือนไม่ตรงกัน (กรณีฐาน ' + b.length + ' เดือน / กรณีโครงการ ' + p.length + ' เดือน)';
+    return '';
+  }
+  function reductionKg() { return !monthProblem() && window.pjTotals.total > 0 ? Math.max(0, window.blTotals.total - window.pjTotals.total) : 0; }
   function getCreditYears() {
     var n = parseInt(document.getElementById('creditYears').value, 10);
     return Math.min(30, Math.max(1, isFinite(n) ? n : 7));
@@ -1154,7 +1165,7 @@
     var blTon = window.blTotals.total / 1000;
     var pjTon = window.pjTotals.total / 1000;
     var years = getCreditYears();
-    var reduceKg = window.pjTotals.total > 0 ? Math.max(0, window.blTotals.total - window.pjTotals.total) : 0;
+    var reduceKg = reductionKg();
     var netKg = netCreditKg(reduceKg);
     var creditTons = netKg / 1000;
 
@@ -1166,6 +1177,11 @@
     document.getElementById('reduceKg').textContent = fmt(reduceKg) + ' kgCO₂e';
     document.getElementById('creditTons').innerHTML = '<strong>' + fmt(creditTons) + ' tCO₂e</strong>';
 
+    var w = [], prob = monthProblem(), nk = (window.blTotals.nk || 0) + (window.pjTotals.nk || 0);
+    if (prob) w.push('ยังไม่คำนวณปริมาณลด: ' + prob);
+    if (document.getElementById('pjYear').value !== document.getElementById('cfoYear').value) w.push('ปีกรณีโครงการต่างจากกรณีฐาน: ทั้งสองกรณีใช้ EF ชุดเดียวกันตามปีกรณีฐาน');
+    if (nk) w.push('R-22 รายงานแยก ไม่รวมใน Scope 1: ฐาน ' + fmt(window.blTotals.nk || 0) + ' / โครงการ ' + fmt(window.pjTotals.nk || 0) + ' kgCO₂e');
+    var box = document.getElementById('creditWarn'); box.textContent = w.join(' • '); box.hidden = !w.length;
     updateCreditCharts(creditTons, years);
   }
 
@@ -1290,9 +1306,9 @@
     }
     if (mode === 'all') {
       addSheet('กรณีโครงการ', recordsToRows(window.pjRecords, 'กรณีโครงการ'), window.pjTotals, yearPj);
-      var reduceKg = window.pjTotals.total > 0 ? Math.max(0, (window.blTotals.total || 0) - window.pjTotals.total) : 0;
-      var wsC = wb.addWorksheet('คาร์บอนเครดิต_T-VER');
-      wsC.addRow(['สรุปคาร์บอนเครดิต T-VER']).font = { bold: true, size: 14 };
+      var reduceKg = reductionKg();
+      var wsC = wb.addWorksheet('สรุปการลด');
+      wsC.addRow(['สรุปปริมาณลดโดยประมาณ (ยังไม่ใช่เครดิตที่รับรอง)']).font = { bold: true, size: 14 };
       wsC.addRow(['ปี (กรณีฐาน)', yearBl]);
       wsC.addRow(['ปี (กรณีโครงการ)', yearPj]);
       wsC.addRow([]);
@@ -1301,7 +1317,10 @@
       wsC.addRow(['กรณีฐานรวม', +(window.blTotals.total || 0).toFixed(2), 'kgCO₂e']);
       wsC.addRow(['กรณีโครงการรวม', +(window.pjTotals.total || 0).toFixed(2), 'kgCO₂e']);
       wsC.addRow(['ลดได้', +reduceKg.toFixed(2), 'kgCO₂e']);
-      wsC.addRow(['คาร์บอนเครดิต', +(netCreditKg(reduceKg) / 1000).toFixed(3), 'tCO₂e']).font = { bold: true };
+      wsC.addRow(['R-22 กรณีฐาน (รายงานแยก)', +(window.blTotals.nk || 0).toFixed(2), 'kgCO₂e']);
+      wsC.addRow(['R-22 กรณีโครงการ (รายงานแยก)', +(window.pjTotals.nk || 0).toFixed(2), 'kgCO₂e']);
+      if (monthProblem()) wsC.addRow(['คำเตือน', 'ไม่คำนวณปริมาณลด: ' + monthProblem()]);
+      wsC.addRow(['ปริมาณลดโดยประมาณ', +(netCreditKg(reduceKg) / 1000).toFixed(3), 'tCO₂e']).font = { bold: true };
       wsC.columns = [{ width: 22 }, { width: 16 }, { width: 12 }];
     }
     return wb;
@@ -1457,9 +1476,16 @@
   // v4-3: EF ที่แก้ได้ / ตัวปรับลดเครดิต / สารทำความเย็น / validation / audit log
   // ==========================================
   var STORE_KEY = 'cfo_tver_v43';
-  var DEFAULT_EFS = { diesel: 2.7446, gasoline: 2.2318, elec: 0.4750, water: 0.314, waste_lf: 0.512 };
+  var DEFAULT_EFS = { diesel: 2.7446, gasoline: 2.2318, elec: 0.4750, water: 0.5167, waste_lf: 0.7933 };
   var meta = { efMode: 'auto', src: '', year: '', log: [] };
   try { var saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); if (saved) { Object.assign(EFS, saved.efs || {}); meta = Object.assign(meta, saved.meta || {}); } } catch (e) {}
+  if (meta.efMode === 'file') meta.efMode = 'auto';
+  var DATA_KEY = 'cfo-data-v1';
+  function saveData() { try { localStorage.setItem(DATA_KEY, JSON.stringify({ bl: window.blRecords, pj: window.pjRecords, blR: blRefrig, pjR: pjRefrig, y: document.getElementById('cfoYear').value, py: document.getElementById('pjYear').value })); } catch (e) { window.toast('บันทึกข้อมูลในเบราว์เซอร์ไม่สำเร็จ'); } }
+  try { var d = JSON.parse(localStorage.getItem(DATA_KEY) || 'null'); if (d) { window.blRecords = d.bl; window.pjRecords = d.pj; blRefrig = d.blR; pjRefrig = d.pjR; document.getElementById('cfoYear').value = d.y; document.getElementById('pjYear').value = d.py; } } catch (e) {}
+  ['recalcBl', 'recalcPj', 'updateBlName', 'updatePjName'].forEach(function (n) { var f = window[n]; if (f) window[n] = function () { f.apply(this, arguments); saveData(); }; });
+  ['cfoYear', 'pjYear'].forEach(function (id) { document.getElementById(id).addEventListener('change', saveData); });
+  if (!meta.wv) { if (EFS.water === 0.314) EFS.water = 0.5167; if (EFS.waste_lf === 0.512) EFS.waste_lf = 0.7933; meta.wv = 1; }
   function persist() { try { localStorage.setItem(STORE_KEY, JSON.stringify({ efs: EFS, meta: meta })); } catch (e) {} }
 
   var toastTimer = null;
@@ -1573,7 +1599,15 @@
   document.getElementById('addRefrigBlBtn').addEventListener('click', function () { blRefrig.push({ name: 'R-32', gwp: 677, amount: 0 }); rfRender('bl'); });
   document.getElementById('addRefrigPjBtn').addEventListener('click', function () { pjRefrig.push({ name: 'R-32', gwp: 677, amount: 0 }); rfRender('pj'); });
 
-  refreshEfLabels(); renderLog();
+  [['waterSrc', 'water'], ['wasteSrc', 'waste_lf']].forEach(function (p) {
+    var el = document.getElementById(p[0]), k = p[1];
+    function sync() { el.value = Array.prototype.some.call(el.options, function (o) { return o.value === String(EFS[k]); }) ? String(EFS[k]) : ''; }
+    el.addEventListener('change', function () { if (!el.value) return; logChange('EF ' + k + ': ' + EFS[k] + ' → ' + el.value); EFS[k] = +el.value; refreshEfLabels(); persist(); window.recalcBl(); window.recalcPj(); });
+    document.getElementById('efIn_' + k).addEventListener('change', sync);
+    sync();
+  });
+  refreshEfLabels(); renderLog(); rfRender('bl'); rfRender('pj'); window.recalcBl(); window.recalcPj();
+  document.getElementById('clearDataBtn').addEventListener('click', function () { if (confirm('ลบข้อมูลรายเดือนและสารทำความเย็นทั้งหมด?')) { try { localStorage.removeItem(DATA_KEY); } catch (e) {} location.reload(); } });
 
   // ---- ชุดค่า EF แบบเลือกอัตโนมัติ ----
   // ค่าที่เป็น null = ชุดนี้ไม่ได้ระบุ ใช้ค่าปัจจุบันต่อ (ไม่เดา)
@@ -1583,17 +1617,16 @@
       vals: { diesel: 2.7403, gasoline: 2.2325, elec: 0.4750 }, verified: ['diesel', 'gasoline', 'elec'] },
     tgo2565: { name: 'อบก. ฉบับอัปเดต เม.ย. 2565', year: '2565 (2022)',
       src: 'อบก. EF CFO ฉบับอัปเดต เม.ย. 2565 (อ้างอิง IPCC / DEDE)',
-      vals: { diesel: 2.7406, gasoline: 2.2327, elec: 0.4999 }, verified: ['diesel', 'gasoline', 'elec'] },
-    file: { name: 'ค่าเดิมในไฟล์', year: '', src: 'ค่าเดิมในไฟล์ (ไม่ระบุที่มา)',
-      vals: DEFAULT_EFS, verified: [] }
+      vals: { diesel: 2.7406, gasoline: 2.2327, elec: 0.4999 }, verified: ['diesel', 'gasoline', 'elec'] }
   };
   var EF_LABEL = { diesel: 'ดีเซล', gasoline: 'เบนซิน', elec: 'ไฟฟ้า', water: 'ประปา', waste_lf: 'ขยะ' };
   function pickByYear() { return (parseInt(document.getElementById('cfoYear').value, 10) || 0) >= 2026 ? 'tgo2569' : 'tgo2565'; }
   function efStatusText(id) {
     var P = EF_PRESETS[id]; if (!P) return 'กำหนดเอง: ผู้ใช้รับผิดชอบความถูกต้องของค่าและแหล่งที่มา';
-    var ok = P.verified.map(function (k) { return EF_LABEL[k]; });
-    var rest = Object.keys(EF_LABEL).filter(function (k) { return P.verified.indexOf(k) < 0; }).map(function (k) { return EF_LABEL[k]; });
-    return 'ใช้ชุด "' + P.name + '" — ตรงกับเอกสาร อบก.: ' + (ok.join(', ') || 'ไม่มี') + ' | ยังไม่ได้ยืนยัน (คงค่าเดิม): ' + rest.join(', ') + ' ควรตรวจกับ อบก. ก่อนยื่นจริง';
+    var v = P.verified.concat([['waterSrc', 'water'], ['wasteSrc', 'waste_lf']].filter(function (x) { return document.getElementById(x[0]).value; }).map(function (x) { return x[1]; }));
+    var ok = v.map(function (k) { return EF_LABEL[k]; });
+    var rest = Object.keys(EF_LABEL).filter(function (k) { return v.indexOf(k) < 0; }).map(function (k) { return EF_LABEL[k]; });
+    return 'ใช้ชุด "' + P.name + '" — ตรงกับเอกสาร อบก.: ' + (ok.join(', ') || 'ไม่มี') + (rest.length ? ' | ยังไม่ได้ยืนยัน: ' + rest.join(', ') : '');
   }
   function applyPreset(id) {
     var P = EF_PRESETS[id], changed = [];
@@ -1664,297 +1697,4 @@
   };
 
   window.calcWaste = function () {
-    var Wx = parseFloat(document.getElementById('wasteAmount').value) || 0;
-    var years = parseInt(document.getElementById('wasteYears').value, 10) || 1;
-    var type = document.getElementById('wasteType').value;
-    var MCF = parseFloat(document.getElementById('mcfType').value) || 0.4;
-    var GWP = parseFloat(document.getElementById('gwpCh4').value) || 28;
-    var OX = parseFloat(document.getElementById('oxFactor').value);
-    if (isNaN(OX)) OX = 0.1;
-    var PHI = parseFloat(document.getElementById('phiFactor').value);
-    if (isNaN(PHI)) PHI = 0.85;
-
-    var p = WASTE_PARAMS[type] || WASTE_PARAMS.mixed;
-    var DOC = p.doc, k = p.k;
-    var F = 0.5, DOCf = 0.5, f = 0;
-
-    var sumDecay = 0;
-    for (var y = 1; y <= years; y++) {
-      sumDecay += Math.exp(-k * (y - 1)) * (1 - Math.exp(-k));
-    }
-    var be = PHI * (1 - f) * GWP * (1 - OX) * (16 / 12) * F * DOCf * MCF * Wx * DOC * sumDecay;
-
-    var el = document.getElementById('wasteResult');
-    if (el) el.textContent = fmt2(be) + ' tCO₂e';
-    var det = document.getElementById('wasteFormulaDetail');
-    if (det) det.innerHTML =
-      '<strong>ประเภทขยะ:</strong> ' + p.label + ' (DOC = ' + DOC + ', k = ' + k + ') · MCF = ' + MCF + '<br>' +
-      '<strong>Σ ปัจจัยการย่อยสลาย (' + years + ' ปี)</strong> = ' + fmt2(sumDecay) + '<br>' +
-      'BE ≈ Φ×(1−f)×GWP×(1−OX)×(16/12)×F×DOC<sub>f</sub>×MCF×W×DOC×Σ = ' +
-      '<strong style="color:#9C7B1B">' + fmt2(be) + ' tCO₂e</strong>';
-    return { Wx: Wx, years: years, type: type, typeLabel: p.label, DOC: DOC, k: k, MCF: MCF, GWP: GWP, OX: OX, PHI: PHI, sumDecay: sumDecay, be: be };
-  };
-
-  // Bind events
-  function bindToolsEvents() {
-    ['treeCount', 'treeYears', 'treeMai'].forEach(function (id) {
-      var el = document.getElementById(id);
-      if (el) { el.addEventListener('input', calcTree); el.addEventListener('change', calcTree); }
-    });
-    ['wasteAmount', 'wasteYears', 'wasteType', 'mcfType', 'gwpCh4', 'oxFactor', 'phiFactor'].forEach(function (id) {
-      var el = document.getElementById(id);
-      if (el) { el.addEventListener('input', calcWaste); el.addEventListener('change', calcWaste); }
-    });
-  }
-  bindToolsEvents();
-
-  // Reset defaults
-  var resetBtn = document.getElementById('resetToolsBtn');
-  if (resetBtn) {
-    resetBtn.addEventListener('click', function () {
-      document.getElementById('treeCount').value = 1000;
-      document.getElementById('treeYears').value = 3.49;
-      document.getElementById('treeMai').value = 9.5;
-      document.getElementById('wasteAmount').value = 500;
-      document.getElementById('wasteYears').value = 5;
-      document.getElementById('wasteType').value = 'food';
-      document.getElementById('mcfType').value = '0.4';
-      document.getElementById('gwpCh4').value = 28;
-      document.getElementById('oxFactor').value = 0.1;
-      document.getElementById('phiFactor').value = 0.85;
-      calcTree(); calcWaste();
-      if (window.showAppModal) window.showAppModal('รีเซ็ตแล้ว', 'คืนค่าเริ่มต้นของเครื่องมือ T-VER เรียบร้อย', 'success');
-    });
-  }
-
-  // Excel export for Tools
-  var exportToolsBtn = document.getElementById('exportToolsExcelBtn');
-  if (exportToolsBtn) {
-    exportToolsBtn.addEventListener('click', async function () {
-      if (typeof ExcelJS === 'undefined') {
-        if (window.showAppModal) window.showAppModal('โหลดไม่สำเร็จ', 'โหลด ExcelJS ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต', 'error');
-        return;
-      }
-      try {
-        var tree = calcTree();
-        var waste = calcWaste();
-        var wb = new ExcelJS.Workbook();
-        wb.creator = 'CFO T-VER Tools';
-        wb.created = new Date();
-
-        // Sheet 1: Tree
-        var ws1 = wb.addWorksheet('ต้นไม้_TOOL-01-01');
-        ws1.columns = [
-          { header: 'รายการ', key: 'item', width: 42 },
-          { header: 'ค่า', key: 'val', width: 22 },
-          { header: 'หน่วย / หมายเหตุ', key: 'note', width: 55 }
-        ];
-        ws1.getRow(1).font = { bold: true };
-        ws1.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF2E6B4C' } };
-        ws1.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
-        ws1.addRow({ item: 'เอกสารอ้างอิง', val: 'T-VER-S-TOOL-01-01', note: 'ทางเลือกที่ 1 (นับจำนวนต้นไม้)' });
-        ws1.addRow({ item: 'จำนวนต้นไม้ (T)', val: tree.T, note: 'ต้น — นับจริงในพื้นที่ (Tree + Sapling)' });
-        ws1.addRow({ item: 'ระยะเวลาติดตามผล (t)', val: tree.t, note: 'ปี' });
-        ws1.addRow({ item: 'MAI', val: tree.MAI, note: 'kgCO₂/ต้น/ปี — ค่า default ตาม TOOL = 9.5' });
-        ws1.addRow({ item: 'สูตร', val: 'C_TT = T × t × MAI × 10^-3', note: '' });
-        ws1.addRow({ item: 'ผลลัพธ์ C_TT', val: tree.ctt, note: 'tCO₂' });
-        ws1.addRow({ item: '', val: '', note: '' });
-        ws1.addRow({ item: 'เงื่อนไขสำคัญ', val: '', note: 'พื้นที่รวม ≤1,000 ไร่ · แปลงย่อย ≤30 ไร่ · ต้นไม้ตายไม่นับ' });
-
-        // Sheet 2: Waste
-        var ws2 = wb.addWorksheet('ขยะ_FOD_TOOL-02-02');
-        ws2.columns = [
-          { header: 'รายการ', key: 'item', width: 42 },
-          { header: 'ค่า', key: 'val', width: 22 },
-          { header: 'หน่วย / หมายเหตุ', key: 'note', width: 55 }
-        ];
-        ws2.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
-        ws2.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF9C7B1B' } };
-        ws2.addRow({ item: 'เอกสารอ้างอิง', val: 'T-VER-S-TOOL-02-02', note: 'First Order Decay (FOD)' });
-        ws2.addRow({ item: 'ปริมาณขยะ (W_x)', val: waste.Wx, note: 'ตัน น้ำหนักเปียก / ปี' });
-        ws2.addRow({ item: 'จำนวนปีที่คำนวณ', val: waste.years, note: 'ปี (สะสม)' });
-        ws2.addRow({ item: 'ประเภทขยะ', val: waste.typeLabel, note: 'DOC = ' + waste.DOC + ', k = ' + waste.k });
-        ws2.addRow({ item: 'MCF', val: waste.MCF, note: 'ตามประเภทหลุมฝังกลบ (IPCC / TOOL)' });
-        ws2.addRow({ item: 'GWP_CH4', val: waste.GWP, note: 'IPCC AR5 = 28 (100 ปี)' });
-        ws2.addRow({ item: 'OX (Oxidation Factor)', val: waste.OX, note: 'default 0.1' });
-        ws2.addRow({ item: 'Φ (Model correction)', val: waste.PHI, note: 'default 0.85' });
-        ws2.addRow({ item: 'F (เศษส่วน CH4 ในก๊าซ)', val: 0.5, note: 'ค่าคงที่ตาม TOOL' });
-        ws2.addRow({ item: 'DOC_f', val: 0.5, note: 'ค่าคงที่ตาม TOOL' });
-        ws2.addRow({ item: 'f (สัดส่วนก๊าซที่รวบรวม)', val: 0, note: 'สมมติ = 0' });
-        ws2.addRow({ item: 'Σ ปัจจัยการย่อยสลาย', val: waste.sumDecay, note: 'คำนวณจาก k และจำนวนปี' });
-        ws2.addRow({ item: 'ผลลัพธ์ BE_CH4,SWDS', val: waste.be, note: 'tCO₂e' });
-        ws2.addRow({ item: '', val: '', note: '' });
-        ws2.addRow({ item: 'หมายเหตุ', val: '', note: 'ประมาณการแบบง่าย (ขยะฝังปีเดียว) · โครงการจริงควรใช้ time-series' });
-
-        // Sheet 3: Summary
-        var ws3 = wb.addWorksheet('สรุป');
-        ws3.columns = [
-          { header: 'เครื่องมือ', key: 'tool', width: 36 },
-          { header: 'ผลลัพธ์', key: 'result', width: 18 },
-          { header: 'หน่วย', key: 'unit', width: 12 }
-        ];
-        ws3.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
-        ws3.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1d4e89' } };
-        ws3.addRow({ tool: 'กักเก็บคาร์บอนต้นไม้ (TOOL-01-01)', result: tree.ctt, unit: 'tCO₂' });
-        ws3.addRow({ tool: 'การปล่อยจากหลุมฝังกลบ (TOOL-02-02)', result: waste.be, unit: 'tCO₂e' });
-        ws3.addRow({ tool: 'วันที่ส่งออก', result: new Date().toLocaleString('th-TH'), unit: '' });
-
-        var buf = await wb.xlsx.writeBuffer();
-        var blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-        var fname = 'T-VER-Tools_' + new Date().toISOString().slice(0,10) + '.xlsx';
-        if (typeof saveAs !== 'undefined') saveAs(blob, fname);
-        else {
-          var a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = fname;
-          a.click();
-        }
-        if (window.showAppModal) window.showAppModal('ส่งออกสำเร็จ', 'บันทึกไฟล์ ' + fname + ' แล้ว', 'success');
-      } catch (e) {
-        if (window.showAppModal) window.showAppModal('ส่งออกไม่สำเร็จ', e.message || String(e), 'error');
-      }
-    });
-  }
-
-  // Initial calc
-  if (document.getElementById('treeCount')) calcTree();
-  if (document.getElementById('wasteAmount')) calcWaste();
-
-  // ===== PWA Service Worker Registration =====
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js')
-        .then(function (reg) {
-          console.log('Service Worker registered:', reg.scope);
-        })
-        .catch(function (err) {
-          console.warn('Service Worker registration failed:', err);
-        });
-    });
-  }
-
-</script>
-
-<script>
-(function () {
-  var bar = document.getElementById('tabbar'), btns = bar.querySelectorAll('button'), order = ['baseline','project','credit','tools'];
-  var colors = { baseline: 'var(--cfo)', project: 'var(--project)', credit: 'var(--credit)', tools: 'var(--credit)' };
-  btns.forEach(function (b) {
-    b.addEventListener('click', function () {
-      var v = b.getAttribute('data-v');
-      var nav = document.querySelector('.nav-item[data-view="' + v + '"]'); if (nav) nav.click();
-      btns.forEach(function (x) { x.classList.toggle('on', x === b); });
-      bar.style.setProperty('--i', order.indexOf(v)); bar.style.setProperty('--tab-c', colors[v]);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-  });
-  // ตัวเลขหลักไล่ค่าแบบนับขึ้นเมื่อมีการเปลี่ยน
-  var busy = false;
-  function num(t) { return parseFloat(String(t).replace(/,/g, '')) || 0; }
-  function fmtLike(t, v) { var d = (String(t).split('.')[1] || '').length; return v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }
-  ['blTotal', 'pjTotal', 'creditBlTon', 'creditPjTon', 'creditPotential'].forEach(function (id) {
-    var el = document.getElementById(id); if (!el) return;
-    var last = num(el.textContent);
-    new MutationObserver(function () {
-      if (busy) return;
-      var txt = el.textContent, to = num(txt), from = last; last = to;
-      if (from === to || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      busy = true; el.textContent = fmtLike(txt, from);
-      var t0 = performance.now();
-      (function step(t) {
-        var p = Math.min(1, (t - t0) / 500), e = 1 - Math.pow(1 - p, 3);
-        el.textContent = fmtLike(txt, from + (to - from) * e);
-        if (p < 1) requestAnimationFrame(step);
-        else { el.textContent = txt; busy = false; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
-      })(t0);
-    }).observe(el, { childList: true, characterData: true, subtree: true });
-  });
-})();
-</script>
-
-<script>
-(function () {
-  var pick = document.getElementById('toolPick'); if (!pick) return;
-  pick.addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-t]'); if (!b) return;
-    pick.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
-    document.querySelectorAll('.tool-panel').forEach(function (p) { p.hidden = (p.id !== b.getAttribute('data-t')); });
-  });
-})();
-</script>
-<script>
-(function(){
-  var $=function(i){return document.getElementById(i)},P=Math.pow;
-  function og(a,b,c,d){return function(D,H){var x=D*D*H,w=a*P(x,b)+c*P(x,d);return w+1/(28/w+0.025)}}
-  function tri(a){return function(D,H){var x=D*D*H;return a[0]*P(x,a[1])+a[2]*P(x,a[3])+a[4]*P(x,a[5])}}
-  function pw(a,b){return function(D){return a*P(D,b)}}
-  // [name, fn(D,H), R%, CF%, type]
-  var E=[
-   ['พรรณไม้ทั่วไป',og(.0396,.933,.00349,1.03),27,47],
-   ['ป่าเต็งรัง / ป่าเบญจพรรณ',og(.0396,.933,.00349,1.03),27,47],
-   ['ป่าดิบชื้น',og(.0396,.9326,.006003,1.027),27,47],
-   ['ป่าดิบแล้ง / ป่าดิบเขา',tri([.0509,.919,.00893,.977,.0140,.669]),27,47],
-   ['สนสองใบ',tri([.2141,.9814,.00002,1.4561,.00072,1.0138]),27,47],
-   ['สนสามใบ',tri([.02698,.946,.00018,1.455,.00072,1.094]),27,47],
-   ['โกงกาง',tri([.05466,.945,.01579,.9124,.0678,.5806]),48,47.15],
-   ['ป่าชายเลนชนิดอื่น',tri([.0449,.9549,.02412,.8649,.09422,.5439]),27,47],
-   ['ปาล์ม',function(D,H){return 6.666+12.826*Math.sqrt(H)*Math.log(H)},41,41.3,'H'],
-   ['ไผ่บงป่า',pw(.1466,.7187),27,47],
-   ['ไผ่บงดำ',function(D){return .49522*P(D*D,.8726)},27,47],
-   ['ไผ่ข้าวหลาม',function(D){return .17446*P(D*D,1.0437)},27,47],
-   ['ไผ่ไร่ / ไผ่ผาก',function(D){return .2425*P(D*D,1.0751)},27,47],
-   ['เถาวัลย์',pw(.8622,2.021),27,47],
-   ['เงาะ',pw(.0065,3.3102),27,47,'0'],['ทุเรียน',pw(.0078,2.9605),27,47,'0'],
-   ['มังคุด',pw(.2164,2.3548),27,47],['ลองกอง',pw(.0234,2.768),27,47,'0']];
-  var def=function(){return [{d:12,h:8,n:40},{d:20,h:12,n:25}]},rows=def(),sel=0;
-  function eq(){return E[$('dbEq').value]}
-  function co2(r){var e=eq();if(!(r.h>1.3)||(e[4]!=='H'&&!(r.d>0)))return 0;
-    var R=(+$('dbR').value||0)/100;
-    return e[1](r.d,r.h)*(1+R)*(+$('dbCF').value||0)/100*44/12}
-  function txt(x,y,t,a){return '<text x="'+x+'" y="'+y+'" font-size="12" fill="currentColor" text-anchor="'+(a||'start')+'">'+t+'</text>'}
-  function line(a,b,c,d,col,dash){return '<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+col+'" stroke-width="2"'+(dash?' stroke-dasharray="4 3"':'')+'/>'}
-  function draw(){
-    var r=rows[sel]||{d:0,h:0},t=eq()[4],H=Math.max(r.h||0,1.5),g=230,top=30,
-      k=(g-top)/Math.max(H,3),y=g-H*k,w=Math.min(46,Math.max(8,(r.d||10)*.9)),
-      m=t==='0'?g-6:g-1.3*k,c='#D9822B';
-    var v=line(20,g,320,g,'currentColor')+'<rect x="'+(150-w/2)+'" y="'+(y+(g-y)*.25)+'" width="'+w+'" height="'+(g-y)*.75+'" fill="#8A5A36"/>'
-      +'<ellipse cx="150" cy="'+(y+(g-y)*.25)+'" rx="'+Math.max(30,w*1.6)+'" ry="'+(g-y)*.25+'" fill="#4C9A6A"/>'
-      +line(60,y,60,g,c)+line(52,y,150,y,c,1)+line(52,g,68,g,c)+txt(54,(y+g)/2,'H = '+(r.h||0)+' ม.','end');
-    if(t!=='H'){v+='<ellipse cx="150" cy="'+m+'" rx="'+(w/2+3)+'" ry="4" fill="none" stroke="'+c+'" stroke-width="3"/>'
-      +line(150+w/2+4,m,232,m,c,1)+txt(236,m-4,(t==='0'?'D0':'DBH')+' = '+(r.d||0)+' ซม.')
-      +(t==='0'?txt(236,m+12,'ชิดดิน'):line(225,m,225,g,c)+txt(236,(m+g)/2+10,'สูง 1.30 ม.'))}
-    $('dbSvg').innerHTML=v+txt(170,252,'ภาพประกอบ ไม่ตรงมาตราส่วน','middle');
-    $('dbHow').textContent=t==='H'?'ปาล์มใช้เฉพาะความสูงทั้งหมด':(t==='0'?'วัดเส้นผ่านศูนย์กลางชิดดิน (D0)':'พันสายวัดรอบลำต้นที่สูง 1.30 ม.')+' แล้ววัดความสูงจากพื้นถึงยอด · ถ้าใช้สายวัดธรรมดา DBH = เส้นรอบวง ÷ 3.1416';
-    $('dbDh').textContent=t==='0'?'D0 (ซม.)':'DBH (ซม.)';
-  }
-  function calc(){
-    var sum=0,n=0,bad=0;
-    rows.forEach(function(r,i){var c=co2(r),el=$('dbC'+i);el.textContent=c?c.toFixed(2):'–';if(c){sum+=c*(r.n||0);n+=r.n||0}else bad++});
-    var pa=+$('dbPlot').value,A=+$('dbArea').value,per=pa>0?sum/pa/1000:0;
-    $('dbOut').innerHTML='ในแปลงตัวอย่าง '+n+' ต้น = '+(sum/1000).toFixed(2)+' tCO₂<br>เฉลี่ย '+per.toFixed(2)+' tCO₂/ไร่<br><strong style="font-size:1.3rem;color:#2E6B4C">ทั้งโครงการ '+(per*A).toFixed(2)+' tCO₂</strong>'
-      +(bad?'<br>⚠️ '+bad+' แถวไม่ถูกนับ (ต้องสูงเกิน 1.30 ม. และกรอกค่าให้ครบ)':'')
-      +(pa<A*.01?'<br>⚠️ แปลงตัวอย่างน้อยกว่า 1% ของพื้นที่ ตรวจสอบวิธีวางแปลง':'');
-    draw();
-  }
-  function build(){
-    $('dbRows').innerHTML=rows.map(function(r,i){var f=function(k){return '<td><input type="number" min="0" step="any" data-i="'+i+'" data-k="'+k+'" value="'+r[k]+'" aria-label="'+{d:'ขนาดลำต้น',h:'ความสูง',n:'จำนวนต้น'}[k]+'"></td>'};
-      return '<tr>'+f('d')+f('h')+f('n')+'<td id="dbC'+i+'"></td><td><button type="button" data-del="'+i+'" aria-label="ลบ"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg></button></td></tr>'}).join('');
-    calc();
-  }
-  function pick(){$('dbR').value=$('dbMoved').checked?0:eq()[2];$('dbCF').value=eq()[3];calc()}
-  $('dbEq').innerHTML=E.map(function(e,i){return '<option value="'+i+'">'+e[0]+'</option>'}).join('');
-  $('dbEq').onchange=pick;
-  $('dbMoved').onchange=pick;
-  ['dbPlot','dbArea'].forEach(function(i){$(i).oninput=calc});
-  $('dbRows').oninput=function(ev){var d=ev.target.dataset;sel=+d.i;rows[sel][d.k]=+ev.target.value;calc()};
-  $('dbRows').onfocusin=function(ev){if(ev.target.dataset.i){sel=+ev.target.dataset.i;draw()}};
-  $('dbRows').onclick=function(ev){var i=ev.target.dataset.del;if(i!=null){rows.splice(i,1);sel=0;build()}};
-  $('dbAdd').onclick=function(){rows.push({d:10,h:6,n:1});sel=rows.length-1;build()};
-  $('resetToolsBtn').addEventListener('click',function(){rows=def();sel=0;$('dbEq').value=0;$('dbPlot').value=1;$('dbArea').value=10;$('dbMoved').checked=false;build();pick()});
-  function opt(n){[1,2].forEach(function(i){$('opt'+i).hidden=i!==n;$('optBtn'+i).classList.toggle('credit-btn',i===n);$('optBtn'+i).setAttribute('aria-pressed',i===n)})}
-  $('optBtn1').onclick=function(){opt(1)};$('optBtn2').onclick=function(){opt(2)};
-  build();pick();
-})();
-</script>
-</body>
-</html>
+    var Wx = parseFloat(document.getElementById('wasteAmount').value
